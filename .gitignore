@@ -1,5 +1,6 @@
 # Puzzle inputs (AoC and everybody.codes ask that inputs aren't published)
 data/
+puz_desc_*.org
 
 # AoC session cookie (personal login token)
 helper_functions/session_aoc.txt
