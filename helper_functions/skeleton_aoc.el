@@ -10,10 +10,12 @@
 
 ;; add the AOC local helper functions
 (add-to-list 'load-path
-             (expand-file-name "../../helper_functions"
+             (expand-file-name "../../../helper_functions"
                                (file-name-directory
                                 (or load-file-name buffer-file-name))))
 (require 'aoc-functions) ; REMEMBER this does not reload changes from the file
+(require 'puz-helpers) ; REMEMBER this does not reload changes from the file
+
 (require 'cl-lib)
 
 ;; (Macro) define (puz-load-data) (C-c p d) and

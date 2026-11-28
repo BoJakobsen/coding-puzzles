@@ -52,10 +52,10 @@
 ;;     libxml/`shr' fallback -- so it can be read without a browser.
 
 ;; Layout: files live under aoc-repo/AoC<year>/, split into a source
-;; sub-directory (`aoc-src-dir', default "src_lisp") and a data sub-directory
+;; sub-directory (`aoc-src-dir', default "src") and a data sub-directory
 ;; (`aoc-data-dir', default "data").  File names come from the `aoc-src-file',
 ;; `aoc-input-file' and `aoc-desc-file' format strings (puz_NN.el, NN_data.dat,
-;; puz_NN.org).  Change `aoc-repo' to relocate everything, or the sub-directory
+;; puz_desc_NN.org).  Change `aoc-repo' to relocate everything, or the sub-directory
 ;; / format vars to match a different layout.  Set `aoc-year' to the challenge
 ;; year, or nil for the current year.
 
@@ -71,8 +71,8 @@
 ;;   2. Open the developer tools (F12) -> Storage/Application -> Cookies.
 ;;   3. Copy the value of the single "session" cookie (128 hex chars).
 ;;   4. Save just that value into the file named by `aoc-cookie' (default
-;;      "session.txt" next to this file).  Surrounding quotes/whitespace are
-;;      tolerated.  AoC session cookies expire after a few weeks.
+;;      "session_aoc.txt" next to this file; git-ignored).  Surrounding
+;;      quotes/whitespace are tolerated.  AoC session cookies expire after a few weeks.
 ;; Part-1 descriptions are public, so they are fetched even without a cookie.
 
 ;;; Code:
@@ -80,11 +80,11 @@
 (require 'subr-x)     ; string-trim
 (require 'shr)        ; libxml render, fallback when pandoc is absent
 
-(defvar aoc-repo (expand-file-name "~/Projekter/AoC")
+(defvar aoc-repo (expand-file-name "~/Projekter/coding-puzzles/AoC")
   "Root directory holding the per-year AoC<year> directories.")
-(defvar aoc-year "2022"
+(defvar aoc-year "2026"
   "Challenge year as a string.  Set to nil to use the current year.")
-(defvar aoc-src-dir "src_lisp"
+(defvar aoc-src-dir "src"
   "Sub-directory under AoC<year> holding the Lisp solution files.")
 (defvar aoc-data-dir "data"
   "Sub-directory under AoC<year> holding the input/test data files.")
@@ -96,9 +96,12 @@
   "`format' string, taking the day number, for an example/test data file.")
 (defvar aoc-desc-file "puz_desc_%02d.org"
   "`format' string, taking the day number, for the puzzle description file.")
-(defvar aoc-cookie (expand-file-name "session.txt" default-directory)
+(defconst aoc--helper-dir
+  (file-name-directory (or load-file-name buffer-file-name))
+  "Directory holding this file, resolved at load time.")
+(defvar aoc-cookie (expand-file-name "session_aoc.txt" aoc--helper-dir)
   "File holding the adventofcode.com session cookie value.")
-(defvar aoc-skeleton (expand-file-name "skeleton.el" default-directory)
+(defvar aoc-skeleton (expand-file-name "skeleton_aoc.el" aoc--helper-dir)
   "Template file whose contents seed a new day's code buffer, when it exists.")
 
 (defun aoc--session-headers ()
@@ -263,7 +266,7 @@ derived from the file being visited."
 (defun aoc-do-day ()
   "Interactively ask and open the code and input file for a given day.
 
-Opens AOC<year>/<day>.el.  When that file does not yet exist and a
+Opens AoC<year>/<src>/puz_NN.el.  When that file does not yet exist and a
 skeleton template exists (see `aoc-skeleton'), its contents seed the
 new buffer; the buffer is left unsaved so you can save it yourself.
 If a session cookie exists (see the comment section at the top of this
@@ -345,7 +348,7 @@ shown in a side window."
       ((rx "your answer is too low")
        (cons 'wrong  "WRONG answer, your answer is too low"))       
       ((rx "your answer is too high")
-       (cosn 'wrong "WRONG answer, your answer is too high"))
+       (cons 'wrong "WRONG answer, your answer is too high"))
       ((rx "You have" (let val (+? nonl)) "left to wait.")
        (cons 'wrong  (format "WAIT another: %s" (string-trim val))))
       ('nil
