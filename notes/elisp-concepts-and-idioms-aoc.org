@@ -11,27 +11,29 @@ puzzles in elisp
 — functions, idioms and gotchas.
 
 Helper library shared across years:
-- [[file:helper_functions/aoc-functions.el][helper_functions/aoc-functions.el]]
-  — loaders, grid primitives, and namespace/compile/benchmark tooling.
-- [[file:helper_functions/aoc-helper-workflow.el][helper_functions/aoc-helper-workflow.el]]
+- [[file:../helper_functions/aoc-functions.el][helper_functions/aoc-functions.el]]
+  — AoC-specific loaders (=puz-loaders=).
+- [[file:../helper_functions/puz-helpers.el][helper_functions/puz-helpers.el]]
+  — grid primitives, and namespace/compile/benchmark tooling.
+- [[file:../helper_functions/aoc-helper-workflow.el][helper_functions/aoc-helper-workflow.el]]
   - Framework for getting and submitting puzzles without using a browser (ones loged in)
 
 * Problem index — key concept per puzzle
-** AoC 2025 ([[file:AoC2025/src_lisp/][src_lisp]])
+** AoC 2025 ([[file:../AoC/AoC2025/src_lisp/][src_lisp]])
 
 | Day     | Problem shape                                | Key elisp concepts exercised                                                                                                                       |
 |---------+----------------------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------|
-| [[file:AoC2025/src_lisp/puz_01.el][2025-01]] | Rotating dial, count zeros                   | =dolist= vs =cl-loop= vs =seq-reduce= — same solve three ways; =funcall= on a chosen =#'+= / =#'-=; =mod= / =floor=                                                |
-| [[file:AoC2025/src_lisp/puz_02.el][2025-02]] | Numbers made of repeated blocks              | =rx= with =group= + =backref=; =string-match-p=; =defconst= for a regexp; two accumulators in one =cl-loop=                                                    |
-| [[file:AoC2025/src_lisp/puz_03.el][2025-03]] | Greedy max digit selection                   | Vectors (=vconcat=, =aref=); =seq-max= / =seq-position= / =seq-subseq=; Horner via =seq-reduce=; structural recursion                                          |
-| [[file:AoC2025/src_lisp/puz_04.el][2025-04]] | Grid neighbour counting / erosion            | Buffer *as* a grid: position+offset arithmetic; =char-after=; in-place =aset= on a vector; benchmarking + profiling                                      |
-| [[file:AoC2025/src_lisp/puz_05.el][2025-05]] | Interval merging                             | =sort= with =:key=; =seq-some=; fold-into-accumulator with =seq-reduce=; =cl-loop= destructuring =for (a b) in=                                                |
-| [[file:AoC2025/src_lisp/puz_06.el][2025-06]] | Columnar operator/operand table              | =apply= + =cl-mapcar= as transpose; =intern-soft= for string→function dispatch; =last= / =butlast=; =cl-reduce=                                                |
-| [[file:AoC2025/src_lisp/puz_07.el][2025-07]] | Beam splitting down a grid                   | Grid as flat vector + stride arithmetic; hash table as visited set (part 1) vs memo cache (part 2); bare =defvar= + =let= for a dynamic cache          |
-| [[file:AoC2025/src_lisp/puz_08.el][2025-08]] | Closest pairs → connected circuits           | Union-find on two vectors (=make-vector=, =number-sequence=); =aset= returns its value → one-line path compression; =cl-loop= =on= / =append= / =across= / =until= |
-| [[file:AoC2025/src_lisp/puz_09.el][2025-09]] | Largest rectangle inside a polygon           | Coordinate compression; flat vector as 2D grid; flood fill with =push= / =pop= stack; summed-area table; =cl-loop= =maximize=, =across-ref= + =setf=           |
-| [[file:AoC2025/src_lisp/puz_10.el][2025-10]] | Light toggling, fewest presses (part 1 only) | =pcase= with =rx= pattern + =(let VAR ...)= as parser; bitmask state with =logxor=; =string-to-number= base 2; level-by-level BFS with hash-table seen set   |
-| [[file:AoC2025/src_lisp/puz_11.el][2025-11]] | Path counting in a DAG                       | Hash tables as memo cache; the =or= / =puthash= idiom; =cl-labels= closure factory; dynamically bound cache                                              |
+| [[file:../AoC/AoC2025/src_lisp/puz_01.el][2025-01]] | Rotating dial, count zeros                   | =dolist= vs =cl-loop= vs =seq-reduce= — same solve three ways; =funcall= on a chosen =#'+= / =#'-=; =mod= / =floor=                                                |
+| [[file:../AoC/AoC2025/src_lisp/puz_02.el][2025-02]] | Numbers made of repeated blocks              | =rx= with =group= + =backref=; =string-match-p=; =defconst= for a regexp; two accumulators in one =cl-loop=                                                    |
+| [[file:../AoC/AoC2025/src_lisp/puz_03.el][2025-03]] | Greedy max digit selection                   | Vectors (=vconcat=, =aref=); =seq-max= / =seq-position= / =seq-subseq=; Horner via =seq-reduce=; structural recursion                                          |
+| [[file:../AoC/AoC2025/src_lisp/puz_04.el][2025-04]] | Grid neighbour counting / erosion            | Buffer *as* a grid: position+offset arithmetic; =char-after=; in-place =aset= on a vector; benchmarking + profiling                                      |
+| [[file:../AoC/AoC2025/src_lisp/puz_05.el][2025-05]] | Interval merging                             | =sort= with =:key=; =seq-some=; fold-into-accumulator with =seq-reduce=; =cl-loop= destructuring =for (a b) in=                                                |
+| [[file:../AoC/AoC2025/src_lisp/puz_06.el][2025-06]] | Columnar operator/operand table              | =apply= + =cl-mapcar= as transpose; =intern-soft= for string→function dispatch; =last= / =butlast=; =cl-reduce=                                                |
+| [[file:../AoC/AoC2025/src_lisp/puz_07.el][2025-07]] | Beam splitting down a grid                   | Grid as flat vector + stride arithmetic; hash table as visited set (part 1) vs memo cache (part 2); bare =defvar= + =let= for a dynamic cache          |
+| [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025-08]] | Closest pairs → connected circuits           | Union-find on two vectors (=make-vector=, =number-sequence=); =aset= returns its value → one-line path compression; =cl-loop= =on= / =append= / =across= / =until= |
+| [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025-09]] | Largest rectangle inside a polygon           | Coordinate compression; flat vector as 2D grid; flood fill with =push= / =pop= stack; summed-area table; =cl-loop= =maximize=, =across-ref= + =setf=           |
+| [[file:../AoC/AoC2025/src_lisp/puz_10.el][2025-10]] | Light toggling, fewest presses (part 1 only) | =pcase= with =rx= pattern + =(let VAR ...)= as parser; bitmask state with =logxor=; =string-to-number= base 2; level-by-level BFS with hash-table seen set   |
+| [[file:../AoC/AoC2025/src_lisp/puz_11.el][2025-11]] | Path counting in a DAG                       | Hash tables as memo cache; the =or= / =puthash= idiom; =cl-labels= closure factory; dynamically bound cache                                              |
 
 Visible in the files, in order:
 
@@ -48,19 +50,19 @@ Visible in the files, in order:
 Each day's file deliberately keeps the earlier attempts alongside the
 refined ones — the point was the comparison, not the answer.
 
-** AoC 2024 ([[file:AoC2024/src_lisp/][src_lisp]])
+** AoC 2024 ([[file:../AoC/AoC2024/src_lisp/][src_lisp]])
 
 | Day     | Problem shape                    | Key elisp concepts exercised                                                                                                                  |
 |---------+----------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------|
-| [[file:AoC2024/src_lisp/puz_17.el][2024-17]] | 3-bit CPU emulator (part 1 only) | =cl-defstruct= + =setf= / =cl-incf= / =push= on accessors; =pcase= dispatch with literals, =guard= and catch-all; =ash= / =logand= / =logxor= |
+| [[file:../AoC/AoC2024/src_lisp/puz_17.el][2024-17]] | 3-bit CPU emulator (part 1 only) | =cl-defstruct= + =setf= / =cl-incf= / =push= on accessors; =pcase= dispatch with literals, =guard= and catch-all; =ash= / =logand= / =logxor= |
 
-** AoC 2022 ([[file:AoC2022/src_lisp/][src_lisp]])
+** AoC 2022 ([[file:../AoC/AoC2022/src_lisp/][src_lisp]])
 
 | Day     | Problem shape               | Key elisp concepts exercised                                                                                            |
 |---------+-----------------------------+-------------------------------------------------------------------------------------------------------------------------|
-| [[file:AoC2022/src_lisp/puz_01.el][2022-01]] | Sum groups, pick top n      | Nested =mapcar= (=puz-mapcar2= helper); nested =cl-loop= =maximize= / =sum=; =sort :reverse t= + =seq-subseq= for top-n |
-| [[file:AoC2022/src_lisp/puz_02.el][2022-02]] | Rock-paper-scissors scoring | Char arithmetic =(- c ?A)= as parser; vector literal as lookup table; =mod= 3 for the cyclic win/lose logic             |
-| [[file:AoC2022/src_lisp/puz_03.el][2022-03]] | Common item across strings  | =seq-split=, =seq-intersection=, =seq-uniq= directly on strings; =apply= over the split; chars as integers for scoring  |
+| [[file:../AoC/AoC2022/src_lisp/puz_01.el][2022-01]] | Sum groups, pick top n      | Nested =mapcar= (=puz-mapcar2= helper); nested =cl-loop= =maximize= / =sum=; =sort :reverse t= + =seq-subseq= for top-n |
+| [[file:../AoC/AoC2022/src_lisp/puz_02.el][2022-02]] | Rock-paper-scissors scoring | Char arithmetic =(- c ?A)= as parser; vector literal as lookup table; =mod= 3 for the cyclic win/lose logic             |
+| [[file:../AoC/AoC2022/src_lisp/puz_03.el][2022-03]] | Common item across strings  | =seq-split=, =seq-intersection=, =seq-uniq= directly on strings; =apply= over the split; chars as integers for scoring  |
 
 
 
@@ -72,25 +74,25 @@ much).
 
 | Clause                      | Does                                         | Seen in                   |
 |-----------------------------+----------------------------------------------+---------------------------|
-| =with VAR = INIT=           | one-shot local, before the loop starts       | [[file:AoC2025/src_lisp/puz_01.el][2025-01]], [[file:AoC2025/src_lisp/puz_03.el][2025-03]]          |
-| =for X on LIST=             | iterates tails of list                       | [[file:AoC2025/src_lisp/puz_08.el][2025-08]], [[file:AoC2025/src_lisp/puz_09.el][2025-09]]          |
+| =with VAR = INIT=           | one-shot local, before the loop starts       | [[file:../AoC/AoC2025/src_lisp/puz_01.el][2025-01]], [[file:../AoC/AoC2025/src_lisp/puz_03.el][2025-03]]          |
+| =for X on LIST=             | iterates tails of list                       | [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025-08]], [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025-09]]          |
 | =for X in LIST=             | iterate a list                               | most                      |
-| =for X = EXPR=              | recomputed binding each pass (not iteration) | [[file:AoC2025/src_lisp/puz_01.el][2025-01]], [[file:AoC2025/src_lisp/puz_03.el][2025-03]]          |
-| =for N from A to B=         | numeric range (also =downto=, =below=, =by=) | [[file:AoC2025/src_lisp/puz_02.el][2025-02]], [[file:AoC2025/src_lisp/puz_03.el][2025-03]], [[file:AoC2025/src_lisp/puz_04.el][2025-04]] |
-| =for (A B) in LIST=         | destructuring — each element is a list       | [[file:AoC2025/src_lisp/puz_05.el][2025-05]], [[file:AoC2025/src_lisp/puz_02.el][2025-02]]          |
-| =do FORM=                   | side effect                                  | [[file:AoC2025/src_lisp/puz_01.el][2025-01]], [[file:AoC2025/src_lisp/puz_03.el][2025-03]]          |
+| =for X = EXPR=              | recomputed binding each pass (not iteration) | [[file:../AoC/AoC2025/src_lisp/puz_01.el][2025-01]], [[file:../AoC/AoC2025/src_lisp/puz_03.el][2025-03]]          |
+| =for N from A to B=         | numeric range (also =downto=, =below=, =by=) | [[file:../AoC/AoC2025/src_lisp/puz_02.el][2025-02]], [[file:../AoC/AoC2025/src_lisp/puz_03.el][2025-03]], [[file:../AoC/AoC2025/src_lisp/puz_04.el][2025-04]] |
+| =for (A B) in LIST=         | destructuring — each element is a list       | [[file:../AoC/AoC2025/src_lisp/puz_05.el][2025-05]], [[file:../AoC/AoC2025/src_lisp/puz_02.el][2025-02]]          |
+| =do FORM=                   | side effect                                  | [[file:../AoC/AoC2025/src_lisp/puz_01.el][2025-01]], [[file:../AoC/AoC2025/src_lisp/puz_03.el][2025-03]]          |
 | =collect= / =sum= / =count= | accumulate the return value                  | most                      |
-| =when COND <accumulator>=   | guard on an accumulation clause              | [[file:AoC2025/src_lisp/puz_02.el][2025-02]], [[file:AoC2025/src_lisp/puz_04.el][2025-04]]          |
-| =sum EXPR into VAR=         | *named* accumulator — several in one loop    | [[file:AoC2025/src_lisp/puz_02.el][2025-02]]                   |
-| =finally return FORM=       | what the loop hands back                     | [[file:AoC2025/src_lisp/puz_02.el][2025-02]]                   |
+| =when COND <accumulator>=   | guard on an accumulation clause              | [[file:../AoC/AoC2025/src_lisp/puz_02.el][2025-02]], [[file:../AoC/AoC2025/src_lisp/puz_04.el][2025-04]]          |
+| =sum EXPR into VAR=         | *named* accumulator — several in one loop    | [[file:../AoC/AoC2025/src_lisp/puz_02.el][2025-02]]                   |
+| =finally return FORM=       | what the loop hands back                     | [[file:../AoC/AoC2025/src_lisp/puz_02.el][2025-02]]                   |
 
 Things worth internalising:
 
 Deconstruction works at many levels, which is very handy
 
 *Multiple =for= clauses iterate in parallel, not nested.* They stop at
-the shortest. This is how [[file:AoC2025/src_lisp/puz_06.el][2025 puz_06]] walks an operator list and an
-operand list together, and how [[file:AoC2025/src_lisp/puz_06.el][2025 puz_06 part 1]] walked five rows at once:
+the shortest. This is how [[file:../AoC/AoC2025/src_lisp/puz_06.el][2025 puz_06]] walks an operator list and an
+operand list together, and how [[file:../AoC/AoC2025/src_lisp/puz_06.el][2025 puz_06 part 1]] walked five rows at once:
 
 #+begin_src emacs-lisp
 (cl-loop for op in ops
@@ -99,7 +101,7 @@ operand list together, and how [[file:AoC2025/src_lisp/puz_06.el][2025 puz_06 pa
 #+end_src
 
 *Named accumulators let one pass compute both puzzle parts.* From
-[[file:AoC2025/src_lisp/puz_02.el][2025 puz_02]] — one scan of the range, two sums:
+[[file:../AoC/AoC2025/src_lisp/puz_02.el][2025 puz_02]] — one scan of the range, two sums:
 
 #+begin_src emacs-lisp
 (cl-loop for num from low to high
@@ -111,7 +113,7 @@ operand list together, and how [[file:AoC2025/src_lisp/puz_06.el][2025 puz_06 pa
 
 Gotcha: =count= counts *true results of its own expression*, it does not
 just tick per iteration — =when COND count EXPR= counts passes where both
-are true. See =puz-solve-part1d= in [[file:AoC2025/src_lisp/puz_04.el][2025 puz_04]].
+are true. See =puz-solve-part1d= in [[file:../AoC/AoC2025/src_lisp/puz_04.el][2025 puz_04]].
 
 Example of standard "loop over pairs", also using deconstruction 
 #+begin_src emacs-lisp   
@@ -127,22 +129,22 @@ Example of standard "loop over pairs", also using deconstruction
 
 | Function                         | What it does                                       | Seen in                   |
 |----------------------------------+----------------------------------------------------+---------------------------|
-| =(cl-incf PLACE &optional N)=    | increment in place — replaces =(setq x (1+ x))=    | [[file:AoC2025/src_lisp/puz_02.el][2025-02]], [[file:AoC2025/src_lisp/puz_04.el][2025-04]], [[file:AoC2025/src_lisp/puz_11.el][2025-11]] |
-| =(cl-count ITEM SEQ)=            | count occurrences in any sequence (incl. a string) | [[file:AoC2025/src_lisp/puz_04.el][2025-04]]                   |
-| =(cl-first L)= / =(cl-second L)= | readable =car= / =cadr=                            | [[file:AoC2025/src_lisp/puz_02.el][2025-02]]                   |
-| =(cl-reduce FN LIST)=            | fold; =(cl-reduce #'+ xs)= sums                    | [[file:AoC2025/src_lisp/puz_06.el][2025-06]]                   |
-| =(cl-mapcar FN L1 L2 ...)=       | =mapcar= over *several* lists in lockstep          | [[file:AoC2025/src_lisp/puz_06.el][2025-06]]                   |
-| =cl-labels=                      | local *function* definitions, can be recursive     | [[file:AoC2025/src_lisp/puz_11.el][2025-11]]                   |
+| =(cl-incf PLACE &optional N)=    | increment in place — replaces =(setq x (1+ x))=    | [[file:../AoC/AoC2025/src_lisp/puz_02.el][2025-02]], [[file:../AoC/AoC2025/src_lisp/puz_04.el][2025-04]], [[file:../AoC/AoC2025/src_lisp/puz_11.el][2025-11]] |
+| =(cl-count ITEM SEQ)=            | count occurrences in any sequence (incl. a string) | [[file:../AoC/AoC2025/src_lisp/puz_04.el][2025-04]]                   |
+| =(cl-first L)= / =(cl-second L)= | readable =car= / =cadr=                            | [[file:../AoC/AoC2025/src_lisp/puz_02.el][2025-02]]                   |
+| =(cl-reduce FN LIST)=            | fold; =(cl-reduce #'+ xs)= sums                    | [[file:../AoC/AoC2025/src_lisp/puz_06.el][2025-06]]                   |
+| =(cl-mapcar FN L1 L2 ...)=       | =mapcar= over *several* lists in lockstep          | [[file:../AoC/AoC2025/src_lisp/puz_06.el][2025-06]]                   |
+| =cl-labels=                      | local *function* definitions, can be recursive     | [[file:../AoC/AoC2025/src_lisp/puz_11.el][2025-11]]                   |
 | =cl-floor=                       | quotient and remainder as a list                   | —                         |
 
 =cl-labels= vs =let=: a =let=-bound lambda cannot easily call itself (the
 name isn't in scope inside its own body). =cl-labels= binds real function
 names that *are* visible inside each other — that is what makes the
-closure factory in [[file:AoC2025/src_lisp/puz_11.el][2025 puz_11]] possible.
+closure factory in [[file:../AoC/AoC2025/src_lisp/puz_11.el][2025 puz_11]] possible.
 
 * apply, funcall and dynamic function names
 
-Three separate tricks that all showed up in [[file:AoC2025/src_lisp/puz_06.el][2025 puz_06]]:
+Three separate tricks that all showed up in [[file:../AoC/AoC2025/src_lisp/puz_06.el][2025 puz_06]]:
 
 *String → function.* =(intern-soft "max")= returns the symbol =max= if it
 already exists (=intern= would create it — =intern-soft= is the safe one
@@ -167,12 +169,12 @@ call. Reading a grid column-wise for free.
 
 *apply has an argument limit.* =(apply #'+ list)= is fine for a few
 hundred elements but blows past =max-args= for big lists; =(cl-reduce #'+
-list)= folds pairwise instead and has no limit. Noted in [[file:AoC2025/src_lisp/puz_06.el][2025 puz_06]] when
+list)= folds pairwise instead and has no limit. Noted in [[file:../AoC/AoC2025/src_lisp/puz_06.el][2025 puz_06]] when
 going from =apply #'+= to =cl-reduce #'+=.
 
 * rx: groups and back-references
 
-[[file:AoC2025/src_lisp/puz_02.el][2025 puz_02]] needed "digits that are some block repeated" — a back-reference
+[[file:../AoC/AoC2025/src_lisp/puz_02.el][2025 puz_02]] needed "digits that are some block repeated" — a back-reference
 problem:
 
 #+begin_src emacs-lisp
@@ -212,10 +214,10 @@ thing to a numpy array for grid work.
 | Fold                      | =(seq-reduce FN seq init)=       |
 
 =vconcat= on a buffer string is the cheapest way to get a whole grid into
-a random-access array — [[file:AoC2025/src_lisp/puz_04.el][2025 puz_04]] uses =(vconcat (buffer-string))= and then
+a random-access array — [[file:../AoC/AoC2025/src_lisp/puz_04.el][2025 puz_04]] uses =(vconcat (buffer-string))= and then
 does the whole erosion simulation with =aref= / =aset=.
 
-Horner's method as a one-liner fold, from [[file:AoC2025/src_lisp/puz_03.el][2025 puz_03]] — digits to number:
+Horner's method as a one-liner fold, from [[file:../AoC/AoC2025/src_lisp/puz_03.el][2025 puz_03]] — digits to number:
 
 #+begin_src emacs-lisp
 (seq-reduce (lambda (a b) (+ (* 10 a) b)) vec 0)
@@ -224,7 +226,7 @@ Horner's method as a one-liner fold, from [[file:AoC2025/src_lisp/puz_03.el][202
 Destructive vs. non-destructive: =nreverse= reuses the cons cells (fast,
 but the input list is garbage afterwards), =reverse= copies. =push= +
 =nreverse= is the standard accumulate-and-fix-order pair. Using =nreverse=
-on a list you still need later is a classic self-inflicted bug — [[file:AoC2025/src_lisp/puz_06.el][2025 puz_06]]
+on a list you still need later is a classic self-inflicted bug — [[file:../AoC/AoC2025/src_lisp/puz_06.el][2025 puz_06]]
 was refactored from =(nreverse parsed)= + =pop= to =last= / =butlast=
 precisely to stop mutating the parsed input.
 
@@ -237,13 +239,13 @@ precisely to stop mutating the parsed input.
   (sort list (lambda (a b) (< (car a) (car b))))   ; old style, still works
 #+end_src
 
-Used in [[file:AoC2025/src_lisp/puz_05.el][2025 puz_05]] to sort intervals by start before merging. The =:key=
+Used in [[file:../AoC/AoC2025/src_lisp/puz_05.el][2025 puz_05]] to sort intervals by start before merging. The =:key=
 form is much closer to Python's =sorted(xs, key=...)= and avoids writing
 the comparator by hand. Note =sort= may destructively reuse the input.
 
 * Interval merging as a fold
 
-A pattern worth remembering beyond AoC — from [[file:AoC2025/src_lisp/puz_05.el][2025 puz_05]]. Once the list is
+A pattern worth remembering beyond AoC — from [[file:../AoC/AoC2025/src_lisp/puz_05.el][2025 puz_05]]. Once the list is
 sorted by start, overlap testing collapses to a single comparison, and
 the whole merge is a =seq-reduce= where the accumulator is the merged list
 built backwards:
@@ -273,7 +275,7 @@ a clean fold.
 
 *The memo idiom.* Because =puthash= returns the stored value and =or=
 short-circuits, a whole memoized recursion fits in one expression
-([[file:AoC2025/src_lisp/puz_11.el][2025 puz_11]], =puz-dfs-count3=):
+([[file:../AoC/AoC2025/src_lisp/puz_11.el][2025 puz_11]], =puz-dfs-count3=):
  
 #+begin_src emacs-lisp
 (defun puz-dfs-count (state target)
@@ -293,7 +295,7 @@ miss), fine when the values are numbers.
 
 *Cache key design.* Keying on =(list state target)= works but is
 redundant when =target= is fixed for a whole run — a fresh table per target
-is smaller and faster. Two ways to get that, both in [[file:AoC2025/src_lisp/puz_11.el][2025 puz_11]]:
+is smaller and faster. Two ways to get that, both in [[file:../AoC/AoC2025/src_lisp/puz_11.el][2025 puz_11]]:
 
 1. /Dynamic binding/ — =defvar= the cache (making it special), then =let=-bind
    a fresh table around the call. The recursive function just refers to
@@ -323,10 +325,10 @@ Requires lexical binding (it is a real closure).
 
 * Buffer as a grid — position arithmetic
 
-The trick that made [[file:AoC2025/src_lisp/puz_04.el][2025 puz_04]] fast: don't convert to (row, col). A buffer
+The trick that made [[file:../AoC/AoC2025/src_lisp/puz_04.el][2025 puz_04]] fast: don't convert to (row, col). A buffer
 line of =n-cols= characters plus its newline has *stride* =n-cols + 1=, so
 the eight neighbours of any position are eight fixed integer offsets,
-precomputed once ([[file:helper_functions/aoc-functions.el][aoc-functions.el]], =puz-grid-init=):
+precomputed once ([[file:../helper_functions/puz-helpers.el][puz-helpers.el]], =puz-grid-init=):
 
 #+begin_src emacs-lisp
 (let ((stride (1+ n-cols)))
@@ -374,7 +376,7 @@ commands" is not always the right instinct for compute.
 
 * Two-phase in-place updates
 
-[[file:AoC2025/src_lisp/puz_04.el][2025 puz_04]] part 2 is a cellular-automaton style erosion: all cells must be
+[[file:../AoC/AoC2025/src_lisp/puz_04.el][2025 puz_04]] part 2 is a cellular-automaton style erosion: all cells must be
 evaluated against the *same* generation. Three ways to avoid reading your
 own writes, all present in the file:
 
@@ -398,20 +400,20 @@ useful for any simulate-a-generation problem.
 | =(byte-compile 'symbol)= / =byte-compile-file=        | compile a single function / a file |
 | =(subr-native-elisp-p f)=, =(byte-code-function-p f)= | check what a symbol actually is    |
 
-The headline lesson from [[file:AoC2025/src_lisp/puz_04.el][2025 puz_04]]'s benchmark block: *byte-compiling is
+The headline lesson from [[file:../AoC/AoC2025/src_lisp/puz_04.el][2025 puz_04]]'s benchmark block: *byte-compiling is
 worth 4–10x*, and it also makes the profiler readable. Interpreted code
 profiles as a tree of =let= / =while= / =if= primitives — the interpreter's
 own machinery — which tells you nothing. Byte-compiled, the profile
 collapses to the actual functions, and it became immediately obvious that
 81% of the time was in the neighbour counter.
 
-Helpers in [[file:helper_functions/aoc-functions.el][aoc-functions.el]]: =puz-compile-all=, =puz-compilation-status=,
+Helpers in [[file:../helper_functions/puz-helpers.el][puz-helpers.el]]: =puz-compile-all=, =puz-compilation-status=,
 =puz-benchmark= — all built on =mapatoms= (see below).
 
 * Namespace management with mapatoms
 
 =mapatoms= walks *every interned symbol* in the obarray. Combined with a
-naming prefix it gives a poor-man's namespace teardown ([[file:helper_functions/aoc-functions.el][aoc-functions.el]]):
+naming prefix it gives a poor-man's namespace teardown ([[file:../helper_functions/puz-helpers.el][puz-helpers.el]]):
 
 #+begin_src emacs-lisp
 (mapatoms
@@ -437,7 +439,7 @@ Loading a sibling helper directory, without hard-coded absolute paths:
 
 #+begin_src emacs-lisp
 (add-to-list 'load-path
-             (expand-file-name "../../helper_functions"
+             (expand-file-name "../../../helper_functions"
                                (file-name-directory
                                 (or load-file-name buffer-file-name))))
 #+end_src
@@ -450,7 +452,7 @@ Loading a sibling helper directory, without hard-coded absolute paths:
 
 * Macros — the one that bit
 
-[[file:helper_functions/aoc-functions.el][aoc-functions.el]] defines =puz-loaders= to generate the two per-day loader
+[[file:../helper_functions/aoc-functions.el][aoc-functions.el]] defines =puz-loaders= to generate the two per-day loader
 functions:
 
 #+begin_src emacs-lisp
@@ -484,18 +486,18 @@ literal string.
 
 - =(split-string s "" t)= explodes a string into single-character strings —
   handy but wasteful; =(vconcat s)= or =(string-to-list s)= is usually better
-  ([[file:AoC2025/src_lisp/puz_03.el][2025 puz_03]] notes this).
+  ([[file:../AoC/AoC2025/src_lisp/puz_03.el][2025 puz_03]] notes this).
 - =(split-string s)= with no separator splits on whitespace *and* trims —
-  exactly right for whitespace-separated number rows ([[file:AoC2025/src_lisp/puz_06.el][2025 puz_06]]).
+  exactly right for whitespace-separated number rows ([[file:../AoC/AoC2025/src_lisp/puz_06.el][2025 puz_06]]).
 - =(split-string text "\n\n" t)= splits an input file into its blank-line
-  separated blocks ([[file:AoC2025/src_lisp/puz_05.el][2025 puz_05]]) — the elisp equivalent of Python's
+  separated blocks ([[file:../AoC/AoC2025/src_lisp/puz_05.el][2025 puz_05]]) — the elisp equivalent of Python's
   =f.read().split('\n\n')=.
 - =last= returns the last *cons*, so =(car (last lst))= is the last element;
   =butlast= returns everything but the last. Non-destructive pair, unlike
-  =nreverse= + =pop= ([[file:AoC2025/src_lisp/puz_06.el][2025 puz_06]]).
+  =nreverse= + =pop= ([[file:../AoC/AoC2025/src_lisp/puz_06.el][2025 puz_06]]).
 - =unless= returns =nil= when the condition holds, which makes it a free
   base case for list-building recursion — =(cons x (recurse ...))= against a
-  =nil= tail just works ([[file:AoC2025/src_lisp/puz_03.el][2025 puz_03]], =puz-construct-largest=).
+  =nil= tail just works ([[file:../AoC/AoC2025/src_lisp/puz_03.el][2025 puz_03]], =puz-construct-largest=).
 - =(mapconcat #'identity list "")= joins strings; since Emacs 29 the
   separator is optional and =identity= can be omitted for a list of strings.
 - =(message "%S" x)= prints the *readable* form (strings get quotes);
@@ -504,14 +506,14 @@ literal string.
 - =(number-to-string n)= / =(string-to-number s)= — remember the latter
   returns =0= on garbage rather than signalling.
 - =seq-some= returns the first non-nil *result of the predicate*, not =t= —
-  usable as "find" as well as "any" ([[file:AoC2025/src_lisp/puz_05.el][2025 puz_05]]).
+  usable as "find" as well as "any" ([[file:../AoC/AoC2025/src_lisp/puz_05.el][2025 puz_05]]).
 
 * Style arc
 
 
 * INBOX
 ** RX magic
-Some RX magic, [[file:AoC2022/src_lisp/puz_03.el][2022 puz_03]], not fast but nice demo
+Some RX magic, [[file:../AoC/AoC2022/src_lisp/puz_03.el][2022 puz_03]], not fast but nice demo
 
 #+begin_src emacs-lisp
   (let ((case-fold-search nil)
@@ -525,7 +527,7 @@ Some RX magic, [[file:AoC2022/src_lisp/puz_03.el][2022 puz_03]], not fast but ni
 
 Two quite different uses turned up.
 
-*Dispatch on a value* ([[file:AoC2024/src_lisp/puz_17.el][2024 puz_17]], the opcode switch). Numbers,
+*Dispatch on a value* ([[file:../AoC/AoC2024/src_lisp/puz_17.el][2024 puz_17]], the opcode switch). Numbers,
 strings and keywords match themselves, clauses are tried top to bottom:
 
 #+begin_src emacs-lisp
@@ -547,7 +549,7 @@ strings and keywords match themselves, clauses are tried top to bottom:
 - No clause matching → =pcase= returns =nil= (=pcase-exhaustive= signals
   instead).
 
-*Destructure a string with rx* ([[file:AoC2025/src_lisp/puz_10.el][2025 puz_10]], the parser). Inside
+*Destructure a string with rx* ([[file:../AoC/AoC2025/src_lisp/puz_10.el][2025 puz_10]], the parser). Inside
 =pcase=, an =(rx ...)= pattern may contain =(let VAR RX)=, which binds VAR to
 that sub-match — named groups, no =match-string= bookkeeping:
 
@@ -565,7 +567,7 @@ nice for skipping blanks, nasty for hiding a parser bug. A final
 
 ** cl-defstruct — records with setf-able accessors
 
-[[file:AoC2024/src_lisp/puz_17.el][2024 puz_17]] keeps the whole CPU state in one struct:
+[[file:../AoC/AoC2024/src_lisp/puz_17.el][2024 puz_17]] keeps the whole CPU state in one struct:
 
 #+begin_src emacs-lisp
 (cl-defstruct puz-cpu
@@ -594,17 +596,17 @@ makes =(message "%S" cpu)= a decent debugger.
 
 | Function                   | Does                                                                 | Seen in          |
 |----------------------------+----------------------------------------------------------------------+------------------|
-| =(ash N COUNT)=            | shift left; *negative COUNT shifts right* (i.e. floor-divide by 2^k) | [[file:AoC2024/src_lisp/puz_17.el][2024-17]]          |
-| =(logand A B)=             | bitwise and; =(logand x 7)= is =x mod 8=                             | [[file:AoC2024/src_lisp/puz_17.el][2024-17]]          |
-| =(logxor A B)=             | bitwise xor — toggling a set of bits                                 | [[file:AoC2024/src_lisp/puz_17.el][2024-17]], [[file:AoC2025/src_lisp/puz_10.el][2025-10]] |
+| =(ash N COUNT)=            | shift left; *negative COUNT shifts right* (i.e. floor-divide by 2^k) | [[file:../AoC/AoC2024/src_lisp/puz_17.el][2024-17]]          |
+| =(logand A B)=             | bitwise and; =(logand x 7)= is =x mod 8=                             | [[file:../AoC/AoC2024/src_lisp/puz_17.el][2024-17]]          |
+| =(logxor A B)=             | bitwise xor — toggling a set of bits                                 | [[file:../AoC/AoC2024/src_lisp/puz_17.el][2024-17]], [[file:../AoC/AoC2025/src_lisp/puz_10.el][2025-10]] |
 | =(logior A B)=             | bitwise or — build a mask from bits                                  | —                |
-| =(string-to-number S 2)=   | parse a base-2 string                                                | [[file:AoC2025/src_lisp/puz_10.el][2025-10]]          |
-| =(expt 2 N)= / =(ash 1 N)= | the mask for bit N                                                   | [[file:AoC2025/src_lisp/puz_10.el][2025-10]]          |
+| =(string-to-number S 2)=   | parse a base-2 string                                                | [[file:../AoC/AoC2025/src_lisp/puz_10.el][2025-10]]          |
+| =(expt 2 N)= / =(ash 1 N)= | the mask for bit N                                                   | [[file:../AoC/AoC2025/src_lisp/puz_10.el][2025-10]]          |
 
 There is no separate shift-right; =(ash a (- n))= is the idiom. Integers are
 bignums when needed, so none of this overflows.
 
-The pattern from [[file:AoC2025/src_lisp/puz_10.el][2025 puz_10]]: a row of on/off lights becomes one
+The pattern from [[file:../AoC/AoC2025/src_lisp/puz_10.el][2025 puz_10]]: a row of on/off lights becomes one
 integer, each button becomes a mask, and "press button" is a single
 =logxor=. The state is then a plain integer — cheap to hash with the default
 =eql= test, no list/string keys needed.
@@ -615,28 +617,28 @@ Additions to the table in the cl-loop section:
 
 | Clause                      | Does                                                          | Seen in          |
 |-----------------------------+---------------------------------------------------------------+------------------|
-| =for (A . REST) on LIST=    | tail iteration *with* destructuring — "this one + the rest"   | [[file:AoC2025/src_lisp/puz_08.el][2025-08]], [[file:AoC2025/src_lisp/puz_09.el][2025-09]] |
-| =for X across VEC=          | iterate a vector or string                                    | [[file:AoC2025/src_lisp/puz_08.el][2025-08]]          |
-| =for X across-ref VEC=      | same, but X is a /place/ — =(setf X ...)= writes the vector   | [[file:AoC2025/src_lisp/puz_09.el][2025-09]]          |
-| =for I from 0=              | unbounded counter beside another =for= — Python's =enumerate= | [[file:AoC2025/src_lisp/puz_08.el][2025-08]]          |
-| =append EXPR=               | accumulate by concatenating lists (flatten one level)         | [[file:AoC2025/src_lisp/puz_08.el][2025-08]], [[file:AoC2025/src_lisp/puz_10.el][2025-10]] |
-| =maximize= / =minimize=     | running max / min                                             | [[file:AoC2025/src_lisp/puz_09.el][2025-09]], [[file:AoC2022/src_lisp/puz_01.el][2022-01]] |
-| =until COND= / =while COND= | early exit; =finally= still runs                              | [[file:AoC2025/src_lisp/puz_08.el][2025-08]]          |
-| =unless COND <clause>=      | negated =when=                                                | [[file:AoC2025/src_lisp/puz_10.el][2025-10]]          |
-| =do FORM and collect X=     | =and= chains several clauses under one condition              | [[file:AoC2025/src_lisp/puz_10.el][2025-10]]          |
-| =if ... else if ... =       | conditional clauses with else branch                          | [[file:AoC2025/src_lisp/puz_09.el][2025-09]]          |
+| =for (A . REST) on LIST=    | tail iteration *with* destructuring — "this one + the rest"   | [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025-08]], [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025-09]] |
+| =for X across VEC=          | iterate a vector or string                                    | [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025-08]]          |
+| =for X across-ref VEC=      | same, but X is a /place/ — =(setf X ...)= writes the vector   | [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025-09]]          |
+| =for I from 0=              | unbounded counter beside another =for= — Python's =enumerate= | [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025-08]]          |
+| =append EXPR=               | accumulate by concatenating lists (flatten one level)         | [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025-08]], [[file:../AoC/AoC2025/src_lisp/puz_10.el][2025-10]] |
+| =maximize= / =minimize=     | running max / min                                             | [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025-09]], [[file:../AoC/AoC2022/src_lisp/puz_01.el][2022-01]] |
+| =until COND= / =while COND= | early exit; =finally= still runs                              | [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025-08]]          |
+| =unless COND <clause>=      | negated =when=                                                | [[file:../AoC/AoC2025/src_lisp/puz_10.el][2025-10]]          |
+| =do FORM and collect X=     | =and= chains several clauses under one condition              | [[file:../AoC/AoC2025/src_lisp/puz_10.el][2025-10]]          |
+| =if ... else if ... =       | conditional clauses with else branch                          | [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025-09]]          |
 
 Gotchas met along the way:
 - =maximize= over zero iterations returns =nil=, and feeding that =nil= to an
   outer =maximize= / =sum= errors. That is why the pair loops need the
   =when rest= guard on the last tail.
 - After =until=, the loop variables still hold the element that triggered
-  the exit, and =finally return= can use them — [[file:AoC2025/src_lisp/puz_08.el][2025 puz_08]] part 2 returns
+  the exit, and =finally return= can use them — [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025 puz_08]] part 2 returns
   from the very pair that joined the last two trees.
 - =append= copies as it goes; =nconc= is the destructive (faster) variant
   when the inner lists are freshly consed anyway.
 
-The "all pairs with indices" loop from [[file:AoC2025/src_lisp/puz_08.el][2025 puz_08]], combining four of
+The "all pairs with indices" loop from [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025 puz_08]], combining four of
 these:
 
 #+begin_src emacs-lisp
@@ -650,7 +652,7 @@ these:
 
 ** Union-find (disjoint set) on vectors
 
-[[file:AoC2025/src_lisp/puz_08.el][2025 puz_08]]. Two parallel vectors indexed by node number: =parent= and
+[[file:../AoC/AoC2025/src_lisp/puz_08.el][2025 puz_08]]. Two parallel vectors indexed by node number: =parent= and
 =size=.
 
 #+begin_src emacs-lisp
@@ -681,7 +683,7 @@ initial value is a list you later mutate.
 
 ** Flat vector as a 2D grid, coordinate compression, summed-area table
 
-All from [[file:AoC2025/src_lisp/puz_09.el][2025 puz_09]] part 2.
+All from [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025 puz_09]] part 2.
 
 *Flat grid.* One vector of =width * height=, and a single index helper
 =(+ x (* y width))=. Neighbours are the offsets =-1 +1 -width +width=.
@@ -723,13 +725,13 @@ sum is 0" — an O(1) test per candidate pair.
 ** Hash table as a visited set; BFS by levels
 
 - *Visited set*: =(puthash key t table)= / =(gethash key table)=.
-  [[file:AoC2025/src_lisp/puz_07.el][2025 puz_07]] part 1 uses exactly the same table type as part 2, once as
+  [[file:../AoC/AoC2025/src_lisp/puz_07.el][2025 puz_07]] part 1 uses exactly the same table type as part 2, once as
   a visited set (count each splitter once) and once as a memo cache
   (count paths) — the same DFS, the only difference is what is stored.
 - *Test function*: =eql= is the default and the right one for integer keys
   (positions, bitmasks); =equal= only when keys are strings or lists.
   Integer-encoded state is the cheap option.
-- *BFS without a queue* ([[file:AoC2025/src_lisp/puz_10.el][2025 puz_10]]): keep the whole frontier as a list,
+- *BFS without a queue* ([[file:../AoC/AoC2025/src_lisp/puz_10.el][2025 puz_10]]): keep the whole frontier as a list,
   and build the next frontier with nested =cl-loop ... append=. The number
   of rounds is the distance. No =popleft= needed — lists have no cheap one
   anyway (=(pop q)= is fine, appending at the tail is O(n)).
@@ -745,7 +747,7 @@ sum is 0" — an O(1) test per candidate pair.
 
 ** seq.el set and chunking functions on strings
 
-From [[file:AoC2022/src_lisp/puz_03.el][2022 puz_03]] (the general cl- vs seq- story is in "Data types and
+From [[file:../AoC/AoC2022/src_lisp/puz_03.el][2022 puz_03]] (the general cl- vs seq- story is in "Data types and
 sequences" below):
 
 | Function                                  | Does                                                                        |
@@ -763,9 +765,9 @@ as arguments. For three or more sets, fold instead:
 
 ** Chars as numbers, vectors as lookup tables
 
-[[file:AoC2022/src_lisp/puz_02.el][2022 puz_02]]: since characters are integers, =(- (aref line 0) ?A)= maps
+[[file:../AoC/AoC2022/src_lisp/puz_02.el][2022 puz_02]]: since characters are integers, =(- (aref line 0) ?A)= maps
 =A B C= to =0 1 2= directly — the whole parser, replacing six
-=string-replace= calls. Same idea in the [[file:AoC2022/src_lisp/puz_03.el][2022 puz_03]] score function
+=string-replace= calls. Same idea in the [[file:../AoC/AoC2022/src_lisp/puz_03.el][2022 puz_03]] score function
 (=(- item ?a)=, and =(<= ?a item)= as the lower-case test, relying on ASCII
 order).
 
@@ -788,38 +790,38 @@ Refines the note in "Sorting with keys":
 - The new-style call =(sort SEQ)= / =(sort SEQ :key ...)= returns a sorted
   /copy/; add =:in-place t= to get the old behaviour. Only the old
   two-argument =(sort SEQ PRED)= is destructive. That is why
-  =(mapcar #'sort lists)= in [[file:AoC2025/src_lisp/puz_09.el][2025 puz_09]] is safe.
+  =(mapcar #'sort lists)= in [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025 puz_09]] is safe.
 - The default comparator is =value<=, which orders numbers, strings,
   symbols and — lexicographically — lists and vectors. So a list of
   =(dist i j)= triples sorts by distance with a bare =(sort pairs)=; the
-  =:key #'car= in [[file:AoC2025/src_lisp/puz_08.el][2025 puz_08]] is there for clarity (and speed).
-- Top-n: =(seq-subseq (sort xs :reverse t) 0 n)= ([[file:AoC2022/src_lisp/puz_01.el][2022 puz_01]]), or
+  =:key #'car= in [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025 puz_08]] is there for clarity (and speed).
+- Top-n: =(seq-subseq (sort xs :reverse t) 0 n)= ([[file:../AoC/AoC2022/src_lisp/puz_01.el][2022 puz_01]]), or
   =(take n ...)= on a list.
 
 ** Small parsing bits
 
 - =(split-string s "[^0-9]+" t)= — every run of digits in a string,
   whatever the punctuation around them. The quick "all the integers on
-  this line" ([[file:AoC2025/src_lisp/puz_10.el][2025 puz_10]]). Needs ="-?[0-9]+"= matching instead if signs
+  this line" ([[file:../AoC/AoC2025/src_lisp/puz_10.el][2025 puz_10]]). Needs ="-?[0-9]+"= matching instead if signs
   matter.
 - =(string-replace FROM TO S)= — literal, non-regexp replacement
-  ([[file:AoC2025/src_lisp/puz_10.el][2025 puz_10]]).
-- =nreverse= / =reverse= work on strings too ([[file:AoC2025/src_lisp/puz_10.el][2025 puz_10]] flips the light
+  ([[file:../AoC/AoC2025/src_lisp/puz_10.el][2025 puz_10]]).
+- =nreverse= / =reverse= work on strings too ([[file:../AoC/AoC2025/src_lisp/puz_10.el][2025 puz_10]] flips the light
   string so light 0 becomes bit 0).
 - Nested =mapcar= for list-of-lists comes up often enough that it got a
-  helper, =puz-mapcar2= in [[file:helper_functions/aoc-functions.el][aoc-functions.el]] ([[file:AoC2022/src_lisp/puz_01.el][2022 puz_01]]).
+  helper, =puz-mapcar2= in [[file:../helper_functions/puz-helpers.el][puz-helpers.el]] ([[file:../AoC/AoC2022/src_lisp/puz_01.el][2022 puz_01]]).
 - =(mapconcat #'number-to-string list ",")= — join numbers into the answer
-  string ([[file:AoC2024/src_lisp/puz_17.el][2024 puz_17]]).
+  string ([[file:../AoC/AoC2024/src_lisp/puz_17.el][2024 puz_17]]).
 
 ** More sightings of techniques already filed above
 
 - Memo =or= / =puthash= idiom with a dynamically bound cache (bare
-  =(defvar puz-cache)= + =let=): [[file:AoC2025/src_lisp/puz_07.el][2025 puz_07]] part 2.
-- =(vconcat (buffer-string))= grid with stride arithmetic: [[file:AoC2025/src_lisp/puz_07.el][2025 puz_07]].
-- Transpose via =(apply #'cl-mapcar #'list rows)=: [[file:AoC2025/src_lisp/puz_09.el][2025 puz_09]].
-- =sort= with =:key= / =:reverse=: [[file:AoC2025/src_lisp/puz_08.el][2025 puz_08]], [[file:AoC2022/src_lisp/puz_01.el][2022 puz_01]].
-- Blank-line block split with =(split-string text "\n\n" t)=: [[file:AoC2022/src_lisp/puz_01.el][2022 puz_01]].
-- Destructuring =for (a b) in=: [[file:AoC2022/src_lisp/puz_02.el][2022 puz_02]], [[file:AoC2025/src_lisp/puz_08.el][2025 puz_08]].
+  =(defvar puz-cache)= + =let=): [[file:../AoC/AoC2025/src_lisp/puz_07.el][2025 puz_07]] part 2.
+- =(vconcat (buffer-string))= grid with stride arithmetic: [[file:../AoC/AoC2025/src_lisp/puz_07.el][2025 puz_07]].
+- Transpose via =(apply #'cl-mapcar #'list rows)=: [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025 puz_09]].
+- =sort= with =:key= / =:reverse=: [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025 puz_08]], [[file:../AoC/AoC2022/src_lisp/puz_01.el][2022 puz_01]].
+- Blank-line block split with =(split-string text "\n\n" t)=: [[file:../AoC/AoC2022/src_lisp/puz_01.el][2022 puz_01]].
+- Destructuring =for (a b) in=: [[file:../AoC/AoC2022/src_lisp/puz_02.el][2022 puz_02]], [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025 puz_08]].
 
 
 ** Data types and sequences
