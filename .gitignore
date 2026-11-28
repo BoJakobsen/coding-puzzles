@@ -1,0 +1,14 @@
+# Puzzle inputs (AoC and everybody.codes ask that inputs aren't published)
+data/
+
+# Emacs
+*.elc
+*~
+\#*\#
+.#*
+*.~undo-tree
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
