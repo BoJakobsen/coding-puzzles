@@ -31,11 +31,44 @@
 ;; For grid based puzzles
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-; For puzzle work a few special vars are ok
+;; For puzzle work a few special vars are ok
 (defvar puz-grid-n-cols nil "Width of the current puzzle grid (chars)." )
 (defvar puz-grid-n-rows nil "Height of the current puzzle grid (lines)." )
 (defvar puz-grid-offsets nil "Precomputed 8-neighbor buffer offsets." )
 (defvar puz-grid-stride nil "Precomputed stride." )
+
+
+;; Not vectorized grid handeling
+
+(defun puz-grid-init ()
+  "Measures the grid size in *puz-scratch* and pre-computes 8-neighbor offsets."
+  (with-current-buffer "*puz-scratch*"
+    (goto-char (point-min))
+    (setq puz-grid-n-cols (- (line-end-position) (line-beginning-position)))
+    (setq puz-grid-n-rows (count-lines (point-min) (point-max)))
+    (let ((stride (1+ puz-grid-n-cols)))
+      (setq puz-grid-offsets
+            (list (- -1 stride) (- stride) (- 1 stride)
+                  (- 1)                     (+ 1)
+                  (+ stride -1) (+ stride)   (+ stride 1 )))))
+  (message "Grid size. n-cols: %d, n-rows: %d" puz-grid-n-cols puz-grid-n-rows))
+
+(defun puz-grid-get-nab (pos)
+  "Return the 8 nabours at the point POS, in the current buffer."
+    (let ((chars))
+      (dolist (offset puz-grid-offsets)
+        (push (char-after (+ pos offset))  chars))
+      (nreverse chars)))
+
+;; Does not generate an list of the chars
+(defun puz-grid-count-nab (pos &rest target)
+  "Counts number of TARGET charters among the neighbors to POS."
+    (let ((acc 0))
+      (dolist (offset puz-grid-offsets)
+        (when (memq (char-after (+ pos offset))  target)
+          (cl-incf acc)))
+      acc))
+
 
 ;; As elisp does not have 2d vectors, the grid is best represented as a 1d vector
 ;; with converting functions.
@@ -76,8 +109,6 @@ Returns the vectorized grid."
         (list                      (- puz-grid-stride)
               (- 1)                                        (+ 1)
                                    (+ puz-grid-stride)   )))
-
-
 
 (defun puz-grid-vector-to-pos (col row)
   "COL and ROW is counted from 0,0 on the grid
