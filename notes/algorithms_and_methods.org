@@ -1,0 +1,460 @@
+#+title: Coding Puzzle — Algorithms and methods
+#+author: Bo
+#+filetags: :python:elisp:aoc:everybody_codes:coding_puzzles:
+#+date: 2026-11-29
+
+Some general algorithms and notes which are useful for solving coding puzzles.
+A mixture of (e)lisp and python (and potentially other languages).
+
+
+* Links
+
+The following resources are very useful.
+
+- HyperNeutrino: detailed walk-throughs of problems, [[https://www.youtube.com/@hyper-neutrino][YouTube]], [[https://github.com/hyperneutrino/advent-of-code][GitHub]].
+- [[https://www.reddit.com/r/adventofcode/comments/1gsl4fm/share_your_favorite_tricks_and_snippets/][Reddit: favourite Python tricks and snippets for AoC]].
+- [[https://www.reddit.com/r/adventofcode/comments/1gdw4cj/450_stars_a_categorization_and_megaguide/][Reddit: all old AoC problems, categorised]].
+
+
+* Algorithms etc. 
+** Breadth-first search — shortest path
+
+#+begin_src python
+from collections import deque
+
+def bfs(maze):
+    start, end = find_positions(maze)
+    queue = deque([(start, [start])])        # (position, path)
+    visited = {start}
+
+    while queue:
+        (row, col), path = queue.popleft()
+        if (row, col) == end:
+            return path
+        for neighbor in get_neighbors(maze, row, col):
+            if neighbor not in visited:
+                visited.add(neighbor)        # mark when queued
+                queue.append((neighbor, path + [neighbor]))
+    return None
+#+end_src
+
+** BFS by levels
+
+Two lists: pop from =front=, push new nodes onto =back=, and swap when
+=front= runs out. Each swap is one level, so the distance is the number of
+swaps. Mark nodes when they are queued, not when popped, so nothing is
+queued twice:
+
+#+begin_src emacs-lisp
+(while front
+  (let ((node (pop front)))
+    (dolist (next (neighbours node))
+      (unless (gethash next seen)
+        (puthash next t seen)
+        (push next back)))
+    (unless front
+      (setq front back back nil))))
+#+end_src
+
+When only the levels matter, build each one in a single expression:
+
+#+begin_src emacs-lisp
+(setq frontier
+      (cl-loop for state in frontier
+               append (cl-loop for move in moves
+                               for new = (logxor state move)
+                               unless (gethash new seen)
+                               do (puthash new t seen) and collect new)))
+#+end_src
+
+- Why two lists: =pop= is O(1), but appending to the tail of a list is O(n).
+- Keep =seen= in a hash table; =memq= on a growing list is O(n) per lookup.
+
+** Flood fill / DFS with a stack
+
+=push= / =pop= on a list is a stack, so =(while stack ...)= is an iterative
+DFS with no =max-lisp-eval-depth= limit. Mark on push, as in BFS.
+
+Generic version: =(puz-flood-fill data starts marker nab-fn fillable-fn)=
+takes the neighbour function and the "may this be filled" predicate as
+arguments, so each fill rule is just another pair of lambdas.
+
+Code: [[file:../everybody-codes/LotW_2026/src/quest_05.el][EC-05]] (generic flood fill), [[file:../AoC/AoC2025/src_lisp/puz_09.el][2025-09]] (stack).
+
+** Depth-first search — a path, not necessarily the shortest
+
+Iterative, with a list as stack:
+
+#+begin_src python
+def dfs(maze):
+    start, end = find_positions(maze)
+    stack = [(start, [start])]
+    visited = set()
+
+    while stack:
+        (row, col), path = stack.pop()       # last item
+        if (row, col) in visited:
+            continue
+        visited.add((row, col))
+        if (row, col) == end:
+            return path
+        for neighbor in get_neighbors(maze, row, col):
+            if neighbor not in visited:
+                stack.append((neighbor, path + [neighbor]))
+    return None
+#+end_src
+
+Recursive, with backtracking:
+
+#+begin_src python
+def dfs_recursive(maze, current, end, visited, path):
+    if current == end:
+        return path + [current]
+    visited.add(current)
+    current_path = path + [current]
+    for neighbor in get_neighbors(*current):
+        if neighbor not in visited:
+            result = dfs_recursive(maze, neighbor, end, visited, current_path)
+            if result:
+                return result
+    visited.remove(current)                  # backtrack
+    return None
+#+end_src
+
+** Longest path — DFS over a compressed graph
+
+The path is a tuple, so each branch has its own copy:
+
+#+begin_src python
+def dfs_longest(nodes, current=start, current_path=()):
+    """nodes: {node: {neighbor: distance}}. Returns -inf if the goal is unreachable."""
+    new_path = current_path + (current,)
+    if current == goal:
+        return 0
+    longest = -float('inf')
+    for neighbor in nodes[current]:
+        if neighbor not in new_path:         # no cycles
+            n = dfs_longest(nodes, neighbor, new_path)
+            if n != -float('inf'):
+                longest = max(longest, n + nodes[current][neighbor])
+    return longest
+#+end_src
+
+For a /directed/ acyclic graph (DAG), a topological sort ([[https://en.wikipedia.org/wiki/Topological_sorting][Kahn's algorithm]])
+plus dynamic programming is much faster than DFS.
+
+** Graph compression
+
+For mazes with long corridors (nodes with 2 neighbours): keep only start,
+goal and junctions, and find the corridor lengths between them with BFS.
+Then DFS is feasible.
+
+#+begin_src python
+def find_nodes(map=map, part='part1'):
+    """Returns {node: {connected_node: distance}}."""
+    nodes = {start: {}, goal: {}}
+    for r in range(N_row):
+        for c in range(N_column):
+            if map[r][c] != '#' and len(get_neighbors(r, c)) > 2:
+                nodes[(r, c)] = {}
+
+    for node in nodes:
+        queue = [(node, 0)]
+        visited = set()
+        while queue:
+            cur_node, cur_distance = queue.pop(0)
+            visited.add(cur_node)
+            if cur_node in nodes and cur_node != node:
+                nodes[node][cur_node] = cur_distance
+                continue                     # don't explore past a junction
+            for neighb in get_neighbors(*cur_node, map, part):
+                if neighb not in visited:
+                    queue.append((neighb, cur_distance + 1))
+    return nodes
+#+end_src
+
+** Dijkstra
+
+The state need not be just a position: in 2023-17 it is (position,
+direction, steps in that direction).
+
+General graph, with path reconstruction:
+
+#+begin_src python
+import heapq
+
+def dijkstra(graph, start, end):
+    """graph[node][neighbor] = weight. Returns (distance, path)."""
+    pq = [(0, start)]
+    distances = {start: 0}
+    previous = {start: None}
+    visited = set()
+
+    while pq:
+        current_dist, current = heapq.heappop(pq)
+        if current in visited:
+            continue
+        visited.add(current)
+        if current == end:
+            break
+        for neighbor, weight in graph[current].items():
+            if neighbor in visited:
+                continue
+            new_dist = current_dist + weight
+            if neighbor not in distances or new_dist < distances[neighbor]:
+                distances[neighbor] = new_dist
+                previous[neighbor] = current
+                heapq.heappush(pq, (new_dist, neighbor))
+
+    path, current = [], end
+    while current is not None:
+        path.append(current)
+        current = previous.get(current)
+    return distances.get(end, float('inf')), path[::-1]
+
+graph = {'A': {'B': 1, 'C': 4}, 'B': {'A': 1, 'C': 2, 'D': 5},
+         'C': {'A': 4, 'B': 2, 'D': 1}, 'D': {'B': 5, 'C': 1}}
+dijkstra(graph, 'A', 'D')                    # (4, ['A', 'B', 'C', 'D'])
+#+end_src
+
+Grid, cell value = cost to enter:
+
+#+begin_src python
+import heapq
+
+def dijkstra_grid(grid):
+    rows, cols = len(grid), len(grid[0])
+    end = (rows - 1, cols - 1)
+    pq = [(0, 0, 0)]                         # (distance, row, col)
+    distances = {(0, 0): 0}
+    visited = set()
+
+    while pq:
+        dist, r, c = heapq.heappop(pq)
+        if (r, c) in visited:
+            continue
+        visited.add((r, c))
+        if (r, c) == end:
+            return dist
+        for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in visited:
+                new_dist = dist + grid[nr][nc]
+                if (nr, nc) not in distances or new_dist < distances[(nr, nc)]:
+                    distances[(nr, nc)] = new_dist
+                    heapq.heappush(pq, (new_dist, nr, nc))
+    return float('inf')
+
+dijkstra_grid([[1, 3, 1], [1, 5, 1], [4, 2, 1]])   # 7
+#+end_src
+
+** Dynamic programming (template)
+
+For min, max, best, number of ways ...
+
+#+begin_src python
+from functools import cache
+
+# Memoization (top-down)
+@cache
+def solve(state):
+    if is_base_case(state):
+        return base_result
+    best = initial_value
+    for choice in possible_choices(state):
+        best = combine(best, solve(next_state(state, choice)))   # min, max, + ...
+    return best
+
+# Tabulation (bottom-up)
+def solve(n):
+    dp = [initial_value] * (n + 1)
+    dp[0] = base_value
+    for i in range(1, n + 1):
+        for choice in choices:
+            dp[i] = combine(dp[i], dp[previous_state] + cost)
+    return dp[n]
+#+end_src
+
+** Range splitting
+
+When a rule set must be evaluated for a huge product of ranges (2023-19
+p2): recurse on ranges instead of values, splitting each range at the
+condition into the part where it holds and the part where it doesn't.
+
+** Area and lattice points of a polygon (Shoelace & Pick)
+
+For a simple polygon (no self-intersections, no holes) with integer
+corners. The list of corners must be closed: last point = first point.
+
+- [[https://en.wikipedia.org/wiki/Shoelace_formula][Shoelace]] (trapezoid form):
+  \[ A = \frac 1 2 \sum_{i=1}^n (y_i + y_{i+1})(x_i - x_{i+1}) \]
+- [[https://en.wikipedia.org/wiki/Pick%27s_theorem][Pick's theorem]], =i= inner points, =b= boundary points: \( A = i + \frac b 2 - 1 \)
+- All points in and on the polygon: \( N_{tot} = i + b = A + 1 + \frac b 2 \)
+
+Check for self-intersection with shapely (a bit of a cheat):
+
+#+begin_src python
+from shapely.geometry import Polygon
+
+def has_self_intersection(corners):
+    return not Polygon(corners).is_valid
+#+end_src
+
+** GCD / LCM
+
+LCM: the smallest positive integer divisible by both =a= and =b=. Use it to
+combine independent cycles (2023-20 p2).
+
+#+begin_src python
+import math
+math.lcm(*Ks)                                # Python 3.9+
+
+def lcm(a, b):                               # older Python
+    return abs(a * b) // math.gcd(a, b)
+#+end_src
+
+** Chinese Remainder Theorem
+
+Mentioned in AoC discussions — for "when do all cycles with offsets line
+up". Not yet used.
+
+** Interval merging
+
+Sort by start; then ~next.start <= prev.end~ is the whole overlap test (in
+general: ~a1 <= b2~ and ~b1 <= a2~). The merge is a fold that conses onto a
+reversed result:
+
+#+begin_src emacs-lisp
+(defun puz-merge-into (merged next)
+  (let ((prev (car merged)))
+    (if (<= (car next) (cadr prev))                       ; overlap
+        (cons (list (car prev) (max (cadr prev) (cadr next))) (cdr merged))
+      (cons next merged))))
+
+(let ((sorted (sort intervals :key #'car)))
+  (nreverse (seq-reduce #'puz-merge-into (cdr sorted) (list (car sorted)))))
+#+end_src
+
+** Union-find (disjoint sets)
+
+For "which group is this in" while groups merge. Two vectors indexed by
+node: =parent=, from =(vconcat (number-sequence 0 (1- n)))= (every node its
+own root), and =size=, from =(make-vector n 1)=.
+
+#+begin_src emacs-lisp
+(defun puz-find (parent i)                 ; with path compression
+  (let ((p (aref parent i)))
+    (if (= i p) i
+      (aset parent i (puz-find parent p)))))
+#+end_src
+
+- =aset=, =puthash= and =setf= return the stored value, so "store and
+  return" needs no =progn=.
+- Union by size (the smaller tree under the bigger root) keeps the trees
+  shallow. Have the union return the number of groups left, and stop with
+  ~until (= 1 groups)~.
+
+Code: [[file:../AoC/AoC2025/src_lisp/puz_08.el][2025-08]].
+
+** All-pairs shortest paths, updated per edge
+
+Symmetric distances fit in a packed triangular vector of =n(n+1)/2=
+entries; the index function puts =(a, b)= in order first, with
+=(cl-rotatef a b)=.
+
+Adding an edge =x1–x2= (length 1) needs no new search, since a shortest
+path uses the new edge at most once:
+
+#+begin_example
+d(s,e) = min( d(s,e),  d(s,x1) + 1 + d(x2,e),  d(s,x2) + 1 + d(x1,e) )
+#+end_example
+
+That is O(n²) plain arithmetic per edge and no traversal — cheap enough to
+try every candidate edge. Give each search branch its own =copy-sequence=
+of the vector.
+
+Code: [[file:../everybody-codes/LotW_2026/src/quest_11.el][EC-11]].
+
+** Simulation shortcuts
+
+When the number of steps is huge:
+- *Jump to the next event.* Compute the time until something changes
+  (=dt=) and advance everything by =dt= at once.
+- *Count identical items instead of listing them.* A table ={state → count}=
+  updates all items in the same state in one step; the cost follows the
+  number of distinct states, not the number of items.
+- *Skip whole cycles.* Find the period (Brent: snapshot the state, run 1, 2,
+  4, 8 ... steps and compare with =equal= after each one), measure how much
+  each counter grows per period, jump ahead as many whole periods as
+  possible before the next event, then simulate on. Snapshot with
+  =(copy-tree state t)= — with =copy-sequence= the snapshot shares the
+  structs and always compares equal.
+
+Code: [[file:../everybody-codes/LotW_2026/src/quest_09.el][EC-09]] (next event, counting), [[file:../everybody-codes/LotW_2026/src/quest_10.el][EC-10]] (cycles).
+
+** Z3 (integer optimisation)
+
+For systems of integer equations, optionally minimising an objective
+(2025-10). [[https://ericpony.github.io/z3py-tutorial/guide-examples.htm][Tutorial]].
+
+#+begin_src python
+from z3 import Optimize, Int, Solver
+
+s = Optimize()                               # can minimise; Solver() just finds a solution
+
+alist = [Int('a%s' % i) for i in range(len(schematics))]   # systematically named variables
+for a in alist:
+    s.add(a >= 0)
+for eq in eqs:                               # equality constraints, built from the input
+    s.add(eq)
+
+s.minimize(sum(alist))
+s.check()
+m = s.model()
+res += sum(m[a].as_long() for a in alist)
+#+end_src
+
+** Graph analysis (networkx)
+
+*Build, draw and inspect a graph (2023-20)*
+
+#+begin_src python
+import networkx as nx
+import matplotlib.pyplot as plt
+
+G = nx.DiGraph()                             # directed graph
+for name, module in module_config.items():
+    for out in module['dest']:
+        G.add_edge(name, out)
+
+def color(node):
+    if node == 'broadcaster': return 'yellow'
+    if node == 'rx': return 'red'
+    kind = module_config.get(node, {}).get('type')
+    return {'FlipFlop': 'lightblue', 'Conjunction': 'lightgreen'}.get(kind, 'gray')
+
+nx.draw(G, with_labels=True, node_color=[color(n) for n in G.nodes()],
+        node_size=800, font_size=10, font_weight='bold', arrows=True)
+plt.show()
+
+list(G.predecessors('rx'))                   # ['df'] — one conjunction feeds rx
+list(G.predecessors('df'))                   # ['xl', 'ln', 'xp', 'gp'] — four independent sub-nets
+#+end_src
+
+*Community detection / graph partitioning*
+
+Find the parts a graph falls into after removing a few edges (2023-25).
+Girvan-Newman:
+
+#+begin_src python
+from networkx.algorithms import community
+
+for communities in community.girvan_newman(G):
+    if len(communities) == 2:                # desired number of parts
+        break
+
+edges_removed = len(G.edges()) - sum(len(G.subgraph(c).edges()) for c in communities)
+res = math.prod(len(c) for c in communities)
+#+end_src
+
+Alternative: =nx.minimum_edge_cut=.
