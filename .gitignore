@@ -16,3 +16,4 @@ helper_functions/session_aoc.txt
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+ltximg/
