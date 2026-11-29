@@ -11,7 +11,12 @@ elisp (the lisp variant living in the [emacs](https://www.gnu.org/software/emacs
 
 ## Timeline
 
-- 2025
+Rough timeline, mostly for tracking my progress.
 
+- 2025:
+  - [AoC/AoC2025/src] All days solved with minimal inspiration from others; Claude.ai used for code review and code commenting.
+  - [AoC/AoC2023/src_2025] Training for the event
+- 2024: [AoC/AoC2024/src] First year done in full (with some inspiration on a few problems).
+- 2023: [AoC/AoC2023/src] First time participating, only did some of the problems, learning new algorithms and Python techniques.
 
 
