@@ -35,21 +35,19 @@
     (let* ((puz-string (buffer-string)))
       (mapcar (lambda (c) (split-string c " " t))  (split-string puz-string "\n" t  )))))
 
-(puz-parse)
+;; (puz-parse)
 
 (defun puz-move-hor (head tail n dir seen)
   (cl-loop for k from 1 to n
            do (cl-incf (car head) dir)
            do (puz-move-tail head tail)
-           do (puthash tail t seen)
-           ))
+           do (puthash (cons (car tail) (cdr tail)) t seen)))
 
 (defun puz-move-ver (head tail n dir seen)
   (cl-loop for k from 1 to n
            do (cl-incf (cdr head) dir)
            do (puz-move-tail head tail)
-           do (puthash tail t seen)
-           ))
+           do (puthash (cons (car tail) (cdr tail)) t seen)))
 
 (defun puz-move-tail (head tail)
   (if (or (= (car head) (car tail)) (= (cdr head) (cdr tail))) ; same line
@@ -58,18 +56,21 @@
         (cl-incf (cdr tail) (/ (- (cdr head) (cdr tail)) 2))
         )
     (when (= 3 (+ (abs (- (car head) (car tail))) (abs (- (cdr head) (cdr tail)))))
-      (cl-incf (car tail) (/ (- (car head) (car tail)) 2))
-      (cl-incf (cdr tail) (/ (- (cdr head) (cdr tail)) 2))
-      )
-    ))
+      (if  (= 1 (abs (- (car head) (car tail))))
+          (progn (cl-incf (car tail) (- (car head) (car tail)))
+                 (cl-incf (cdr tail) (/ (- (cdr head) (cdr tail)) 2)))
+        (progn (cl-incf (cdr tail) (- (cdr head) (cdr tail)))
+               (cl-incf (car tail) (/ (- (car head) (car tail)) 2))))))
+  tail)
+
+(puz-move-tail  (cons -1 0) (cons 1 1)  )
 
 (defun puz-solve-part1 (parsed)
   "Solve Part 1 using PARSED."
-  (let ((head (cons 0 0)) ;x y
+  (let* ((head (cons 0 0)) ;x y
         (tail (cons 0 0))
-        (seen (make-hash-table :test 'equal))
-        )
-    (puthash tail t seen)
+        (seen (make-hash-table :test 'equal)))
+    (puthash (cons (car tail) (cdr tail)) t seen)
     (cl-loop for (d  nstr) in parsed
              for n = (string-to-number nstr)
              do (pcase d
@@ -80,14 +81,11 @@
                   ("L"
                    (puz-move-hor head tail n -1 seen))
                   ("R"
-                   (puz-move-hor head tail n 1 seen))
-                  )
-             )
-    (message "%s" (hash-table-size seen))
-    ))
+                   (puz-move-hor head tail n 1 seen))))
+    (hash-table-count seen)))
 
 (message "Solution for part 1 is = %S" (puz-solve-part1  (puz-parse)))
-;;(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
+(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
 
 (defun puz-solve-part2 (parsed)
   "Solve Part 2 using PARSED."
