@@ -3,6 +3,8 @@
 ;;; Commentary:
 ;; Advent of Code puzzle 2022 Day 09
 
+;; Could really use a cleanup.
+
 ;;; Code:
 
 ;; Reset all AOC (puz- name-space) and unload aoc-functions
@@ -37,33 +39,31 @@
 
 ;; (puz-parse)
 
-(defun puz-move-hor (head tail n dir seen)
+
+(defun puz-move (head tail n dirx diry seen)
   (cl-loop for k from 1 to n
-           do (cl-incf (car head) dir)
+           if (/=  dirx 0)
+           do (cl-incf (car head) dirx)
+           else do (cl-incf (cdr head) diry)
            do (puz-move-tail head tail)
            do (puthash (cons (car tail) (cdr tail)) t seen)))
 
-(defun puz-move-ver (head tail n dir seen)
-  (cl-loop for k from 1 to n
-           do (cl-incf (cdr head) dir)
-           do (puz-move-tail head tail)
-           do (puthash (cons (car tail) (cdr tail)) t seen)))
-
+;; Updated version for both parts, dist = 4 can only happen in part 2
 (defun puz-move-tail (head tail)
   (if (or (= (car head) (car tail)) (= (cdr head) (cdr tail))) ; same line
       (when (= 2 (+ (abs (- (car head) (car tail))) (abs (- (cdr head) (cdr tail)))))
         (cl-incf (car tail) (/ (- (car head) (car tail)) 2))
-        (cl-incf (cdr tail) (/ (- (cdr head) (cdr tail)) 2))
-        )
+        (cl-incf (cdr tail) (/ (- (cdr head) (cdr tail)) 2)))
     (when (= 3 (+ (abs (- (car head) (car tail))) (abs (- (cdr head) (cdr tail)))))
       (if  (= 1 (abs (- (car head) (car tail))))
           (progn (cl-incf (car tail) (- (car head) (car tail)))
                  (cl-incf (cdr tail) (/ (- (cdr head) (cdr tail)) 2)))
         (progn (cl-incf (cdr tail) (- (cdr head) (cdr tail)))
-               (cl-incf (car tail) (/ (- (car head) (car tail)) 2))))))
+               (cl-incf (car tail) (/ (- (car head) (car tail)) 2)))))
+    (when (= 4 (+ (abs (- (car head) (car tail))) (abs (- (cdr head) (cdr tail)))))
+      (progn (cl-incf (car tail) (/ (- (car head) (car tail)) 2))
+             (cl-incf (cdr tail) (/ (- (cdr head) (cdr tail)) 2)))))
   tail)
-
-(puz-move-tail  (cons -1 0) (cons 1 1)  )
 
 (defun puz-solve-part1 (parsed)
   "Solve Part 1 using PARSED."
@@ -75,26 +75,53 @@
              for n = (string-to-number nstr)
              do (pcase d
                   ("D"
-                   (puz-move-ver head tail n -1 seen))
+                   (puz-move head tail n 0 -1 seen))
                   ("U"
-                   (puz-move-ver head tail n 1 seen))
+                   (puz-move head tail n 0 1 seen))
                   ("L"
-                   (puz-move-hor head tail n -1 seen))
+                   (puz-move head tail n -1 0 seen))
                   ("R"
-                   (puz-move-hor head tail n 1 seen))))
+                   (puz-move head tail n 1 0 seen))))
     (hash-table-count seen)))
 
 (message "Solution for part 1 is = %S" (puz-solve-part1  (puz-parse)))
-(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
+;(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
+
+;; Uses a updated puz-move-tail
+(defun puz-move2 (head tails n dirx diry seen)
+  (let ((prev nil))
+   (cl-loop for k from 1 to n
+           if (/=  dirx 0)
+           do (cl-incf (car head) dirx)
+           else do (cl-incf (cdr head) diry)
+           do (setq prev (cons (car head) (cdr head) ))
+           do (cl-loop for tail in-ref tails
+                       do (puz-move-tail prev tail)
+                       do (setq prev (cons (car tail) (cdr tail)))
+                       finally do (puthash (cons (caar (last tails)) (cdar (last tails))) t seen)))))
 
 (defun puz-solve-part2 (parsed)
   "Solve Part 2 using PARSED."
-  (let (())
-    nil
-    ))
+  (let* ((head (cons 0 0)) ;x y
+         (tails (list (cons 0 0) (cons 0 0) (cons 0 0) (cons 0 0) (cons 0 0) (cons 0 0)
+                      (cons 0 0) (cons 0 0) (cons 0 0)))
+        (seen (make-hash-table :test 'equal)))
+    (puthash (cons 0 0) t seen)
+    (cl-loop for (d nstr) in parsed
+             for n = (string-to-number nstr)
+             do (pcase d
+                  ("D"
+                   (puz-move2 head tails n 0 -1 seen))
+                  ("U"
+                   (puz-move2 head tails n 0 1 seen))
+                  ("L"
+                   (puz-move2 head tails n -1 0 seen))
+                  ("R"
+                   (puz-move2 head tails n 1 0 seen))))
+    (hash-table-count seen)))
 
 (message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
-;; (aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
+;;(aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
 
 
 ;;; puz_09.el ends here
