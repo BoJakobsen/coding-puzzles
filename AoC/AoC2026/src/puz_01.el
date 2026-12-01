@@ -45,8 +45,7 @@
 ;; Part 2
 (defun puz-solve-part2 (parsed)
   "Solve Part 2 using PARSED."
-  (let ((counted (make-vector (1+ (seq-max parsed)) 0))
-        (nmost 0))
+  (let ((counted (make-vector (1+ (seq-max parsed)) 0)))
     (mapcar (lambda (n) (cl-incf (aref counted n))) parsed )
     (seq-reduce #'* (seq-subseq
                      (flatten-tree (mapcar (lambda (n) (seq-positions counted n))
