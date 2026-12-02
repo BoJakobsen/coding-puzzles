@@ -32,8 +32,6 @@
     (let ((puz-string (buffer-string)))
       (mapcar #'string-to-char (split-string (car (split-string puz-string "\n" t)) "" t)))))
 
-;(puz-parse)
-
 (defun puz-distance (a b dat)
   (let* ((start-pos (cl-position a dat ))
          (end-pos (cl-position b dat :start (1+ start-pos))))
@@ -44,23 +42,37 @@
   (let ((waypoints (mapcar #'string-to-char (split-string "roygbvroygbv" "" t))))
     (cl-loop for start-pos in (append (list ?r) parsed)
              for end-pos in parsed
-             ;do (message "%s %s %s" start-pos end-pos (puz-distance start-pos end-pos waypoints))
-             sum (puz-distance start-pos end-pos waypoints))
-  ))
+             sum (puz-distance start-pos end-pos waypoints))))
 
 (message "Solution for part 1 is = %S" (puz-solve-part1  (puz-parse)))
-(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
+;(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
 
-(append (list 3) (list 4 5 6) )
-
+(defun puz-max-distance (a bs dat)
+  (let* ((start-pos (cl-position a dat))
+         (maxdist (cl-loop for b in bs
+                           maximize (- (cl-position b dat :start (1+ start-pos)) start-pos))))
+    (cl-loop for b in bs
+             until (= maxdist (- (cl-position b dat :start (1+ start-pos)) start-pos)) 
+             finally return (cons b maxdist))))
+    
 (defun puz-solve-part2 (parsed)
   "Solve Part 2 using PARSED."
-  (let (())
-    nil
-    ))
+  (let ((cur-way ?r)
+        (waypoints (mapcar #'string-to-char (split-string "roygbvroygbv" "" t)))
+        (avail (list ?r ?o ?y ?g ?b ?v))
+        (res 0))
+    (cl-loop while avail
+             for (a . b) = (puz-max-distance cur-way avail waypoints)
+             if (seq-contains-p parsed a)
+             do (progn
+                  (cl-incf res b)
+                  (cl-incf res (* 6 (1- (seq-count (lambda (c) (= c a)) parsed))))
+                  (setq cur-way a))
+             do (setq avail (delq a avail)))
+    res))
 
 (message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
-;; (aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
+;(aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
 
 
 ;;; puz_02.el ends here
