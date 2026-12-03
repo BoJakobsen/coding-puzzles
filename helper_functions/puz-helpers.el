@@ -115,6 +115,11 @@ Returns the vectorized grid."
 A boundary padding of 1 char is assumed."
   (+  puz-grid-n-cols 2 (1+ col) (* row (+ 2 puz-grid-n-cols))))
 
+(defun puz-grid-vector-get (vgrid col row)
+  (if (and (<= 0 col) (< col puz-grid-n-cols) (<= 0 row) (< row puz-grid-n-rows))
+      (aref vgrid (puz-grid-vector-to-pos col row))
+    nil))
+
 (defun puz-grid-vector-pos-to-coord (pos)
   "POS is position in vector rep of grid.
 A boundary padding of 1 char is assumed.
