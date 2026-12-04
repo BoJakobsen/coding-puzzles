@@ -25,37 +25,18 @@
 ;; loads current data into *puz-scratch* buffer.
 (puz-load-data) ; 
 
-
 ;; Problem specific parser
 (defun puz-parse ()
   "Parse `*puz-scratch*'."
   (with-current-buffer "*puz-scratch*"
-    (let ((puz-string (buffer-string))
-          )
-      (split-string puz-string "\n" t)
-         )))
+    (let ((puz-string (buffer-string)))
+      (split-string puz-string "\n" t))))
 
-(puz-parse)
-
-;; r o y g b v 
-
-;(string-match-p (rx  "o" (? alpha) "v" (? alpha) (? alpha) (? alpha) "y" ) "ovyvoovyvoovyvo" ))
-
-(rx  "o" (= 1 alpha) "v" (? alpha) (? alpha) (? alpha) "y" )
-
-;(string-match-p "o[[:alpha:]]?v[[:alpha:]]?[[:alpha:]]?[[:alpha:]]?y" "ovyvoovyvoovyvo")
-
-
-
-;(string-match-p (string-replace "?" "[[:alpha:]]?"  "o??v???y")  "ovyvoovyvoovyvo")
+;(puz-parse)
 
 (defun puz-test-prog (prog barcode)
   (string-match-p (string-replace "?" "[[:alpha:]]\\{1\\}" barcode)
                   (apply #'concat (make-list (1+ (/ (length barcode) (length prog))) prog))))
-
-(puz-test-prog "" "???")
-;;ovyvoovyvoovyvo
-
 
 (defun puz-solve-part1 (parsed)
   "Solve Part 1 using PARSED."
@@ -75,23 +56,32 @@
                do (setq cols (list ?r))
                do (setq minlen (1+ (length bc)))
                do (find-min "" cols bc )
-               do (cl-incf res minlen)
-               ;do (message "%s %s" bc minlen)
-               ))
-    res
-    ))
+               do (cl-incf res minlen)))
+    res))
 
 (message "Solution for part 1 is = %S" (puz-solve-part1  (puz-parse)))
-(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
+;(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
 
+;; Much faster
+;; Assumes no initial ?? but in that case, they should just be skipped
 (defun puz-solve-part2 (parsed)
   "Solve Part 2 using PARSED."
-  (let (())
-    nil
-    ))
+  (cl-loop with bc = (apply #'concat  parsed)
+           with prog = (make-vector (length bc)  0)
+           for n from 1
+           do (fillarray prog 0)
+           if (cl-loop for k from 0 below (length bc)
+                       for nprog = (mod k n)
+                       for bck = (aref bc k )
+                       if (/=  ?? bck)
+                       if (= 0 (aref prog nprog))
+                       do (aset prog nprog bck)
+                       else if (/= bck (aref prog nprog)) return nil end
+                       finally (message "%s" (concat prog))
+                       finally return t)
+           return n))
 
 (message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
 ;; (aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
-
 
 ;;; puz_04.el ends here
