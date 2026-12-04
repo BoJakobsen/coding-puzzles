@@ -63,7 +63,6 @@
 ;(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
 
 ;; Much faster
-;; Assumes no initial ?? but in that case, they should just be skipped
 (defun puz-solve-part2 (parsed)
   "Solve Part 2 using PARSED."
   (cl-loop with bc = (apply #'concat  parsed)
@@ -77,11 +76,31 @@
                        if (= 0 (aref prog nprog))
                        do (aset prog nprog bck)
                        else if (/= bck (aref prog nprog)) return nil end
-                       finally (message "%s" (concat prog))
                        finally return t)
            return n))
 
 (message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
 ;; (aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
+
+
+;; Slightly cleaned up and optimized version
+
+(defun puz-solve (parsed)
+  "Can solve both parts"
+  (cl-loop for bc in parsed
+           sum (cl-loop for n from 1
+                        for prog = (make-vector n  0)
+                        if (cl-loop for k from 0 below (length bc)
+                                    for nprog = (mod k n)
+                                    for bck = (aref bc k )
+                                    if (/=  ?? bck)
+                                    if (= 0 (aref prog nprog))
+                                    do (aset prog nprog bck)
+                                    else if (/= bck (aref prog nprog)) return nil end
+                                    finally return t)
+                        return n)))
+
+(message "Solution for part 1 is = %S" (puz-solve (puz-parse)))
+(message "Solution for part 2 is = %S" (puz-solve (list (apply #'concat (puz-parse)))))
 
 ;;; puz_04.el ends here
