@@ -84,21 +84,20 @@
 
 
 ;; Slightly cleaned up and optimized version
-
 (defun puz-solve (parsed)
   "Can solve both parts"
   (cl-loop for bc in parsed
            sum (cl-loop for n from 1
                         for prog = (make-vector n  0)
-                        if (cl-loop for k from 0 below (length bc)
-                                    for nprog = (mod k n)
-                                    for bck = (aref bc k )
-                                    if (/=  ?? bck)
-                                    if (= 0 (aref prog nprog))
-                                    do (aset prog nprog bck)
-                                    else if (/= bck (aref prog nprog)) return nil end
-                                    finally return t)
-                        return n)))
+                        if (cl-loop for k from 0 below (length bc) ;
+                                    for nprog = (mod k n) ; prog pos to compare to
+                                    for bc-ch = (aref bc k ); barcode char
+                                    if (/=  ?? bc-ch) ; always ok 
+                                      if (= 0 (aref prog nprog)) ; free slot 
+                                        do (aset prog nprog bc-ch) ; set to current ch
+                                      else if (/= bc-ch (aref prog nprog)) return nil end ; conflict exis early.
+                                    finally return t) ; this only happens if full bc is covered
+                        return n))) ; return first time (smallest n)
 
 (message "Solution for part 1 is = %S" (puz-solve (puz-parse)))
 (message "Solution for part 2 is = %S" (puz-solve (list (apply #'concat (puz-parse)))))
