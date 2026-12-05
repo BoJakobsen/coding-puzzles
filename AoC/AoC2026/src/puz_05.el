@@ -18,32 +18,16 @@
 
 (require 'cl-lib)
 
-;; (Macro) define (puz-load-data) (C-c p d) and
-;;                (puz-load-testdata) (C-c p t)
-;;(puz-loaders "../data" 05)
-
-;; loads current data into *puz-scratch* buffer.
-;; (puz-load-data) ; 
-
-;; For initial solution lets just not do a parser
-;; Problem specific parser
-;; (defun puz-parse ()
-;;   "Parse `*puz-scratch*'."
-;;   (with-current-buffer "*puz-scratch*"
-;;     (let ((puz-string (buffer-string))
-;;           (parsed nil))
-;;       nil
-;;          )))
-
-;;(puz-parse)  
-
+;; Not really needed, but I thought I needed a more complicated state but that was just a misread, .
 (cl-defstruct puz-state
   "Simpel structure for the state."
     (disp "0"))
 
+;; By opcodes are.
 ;; [1->9] [oct] [*9] [3] [0->9] [bksp] [/2] [*8] [7]
 (defun puz--define-op ()
-  "Primitively generate op code table. State is kept as a string"
+  "Primitively generate op code table. State is kept as a string.
+This could be made into some nice macros and parsing the input."
   (let ((op (make-vector 9 nil)))
     (aset op 0    ; [1-9]
           (lambda (state)
@@ -112,28 +96,28 @@
 (message "Solution for part 1 is = %S" (puz-solve-part1))
 ;(aoc-submit-answer (puz-solve-part1) 1)
 
-
-(defun puz-solve-part2 (parsed)
+(defun puz-solve-part2 ()
   "Solve Part 2 using PARSED."
-  (let (())
-    nil
-    ))
+  (let ((s0 (make-puz-state))
+        (ops (puz--define-op))
+        (seen (make-hash-table)))
+    (cl-labels ((loop-it (op state)
+                  (funcall (aref ops op) state)
+                  (unless (or (gethash (string-to-number (puz-state-disp state)) seen)
+                              (< 4 (length (puz-state-disp state))))
+                    (puthash (string-to-number (puz-state-disp state)) t seen)
+                    (cl-loop for n from 0 to 8
+                             do (loop-it n (copy-puz-state state))))))
+      (cl-loop for n from 0 to 8
+               do (message "%s" n)
+               for s1 =  (copy-puz-state s0)
+               do (loop-it n s1)))
+    (apply #'+ (hash-table-keys seen))))
 
-(message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
-;; (aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
 
-
-
-;; (puz--define-op )
-
-;; (let (
-;;       (s (make-puz-state))
-;;       (op (puz--define-op))
-;;       )
-;;   (setf (puz-state-disp s ) "123")
-;;   (funcall (aref op 1) s )
-;;   ;(funcall (aref op 1) s )
-;;   s
-;;   )
+;; Properly better to set this in a local context
+(setq max-lisp-eval-depth 100000)
+(message "Solution for part 2 is = %S" (puz-solve-part2))
+;(aoc-submit-answer (puz-solve-part2) 2)
 
 ;;; puz_05.el ends here
