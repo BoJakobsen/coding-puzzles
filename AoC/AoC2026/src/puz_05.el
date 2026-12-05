@@ -56,7 +56,7 @@ This could be made into some nice macros and parsing the input."
             (setf (puz-state-disp state)
                   (if (eq 1 (length (puz-state-disp state)))
                       "0"
-                      (seq-subseq (puz-state-disp state) 0 -1)))))
+                      (substring (puz-state-disp state) 0 -1)))))
     (aset op 6 ; [/2]
           (lambda (state)
             (setf (puz-state-disp state)
@@ -74,7 +74,7 @@ This could be made into some nice macros and parsing the input."
     op))
 
 (defun puz-solve-part1 ()
-  "Solve Part 1 using PARSED."
+  "Solve Part 2 using `puz--define-op'."
   (let ((s0 (make-puz-state))
         (op (puz--define-op))
         (seen (make-hash-table)))
@@ -97,8 +97,9 @@ This could be made into some nice macros and parsing the input."
 ;(aoc-submit-answer (puz-solve-part1) 1)
 
 (defun puz-solve-part2 ()
-  "Solve Part 2 using PARSED."
-  (let ((s0 (make-puz-state))
+  "Solve Part 2 using `puz--define-op'."
+  (let ((max-lisp-eval-depth 100000)
+        (s0 (make-puz-state))
         (ops (puz--define-op))
         (seen (make-hash-table)))
     (cl-labels ((loop-it (op state)
@@ -109,14 +110,11 @@ This could be made into some nice macros and parsing the input."
                     (cl-loop for n from 0 to 8
                              do (loop-it n (copy-puz-state state))))))
       (cl-loop for n from 0 to 8
-               do (message "%s" n)
                for s1 =  (copy-puz-state s0)
                do (loop-it n s1)))
     (apply #'+ (hash-table-keys seen))))
 
 
-;; Properly better to set this in a local context
-(setq max-lisp-eval-depth 100000)
 (message "Solution for part 2 is = %S" (puz-solve-part2))
 ;(aoc-submit-answer (puz-solve-part2) 2)
 
