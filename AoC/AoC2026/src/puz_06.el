@@ -37,7 +37,7 @@
       (cl-loop for (a bs) in (mapcar (lambda (c) (split-string c "-"  t) )
                                      (split-string puz-string "\n" t))
                for blist = (mapcar #'string-to-number (split-string bs "," t ))
-               do (puthash (string-to-number a) (seq-uniq (append (gethash a graph nil) blist)) graph))
+               do (puthash (string-to-number a) (seq-uniq (append (gethash (string-to-number a) graph nil) blist)) graph))
       (cl-loop for k being the hash-keys of graph using (hash-values v)
                do (cl-loop for n in v
                            do (puthash n (seq-uniq (append (gethash n graph nil) (list k))) graph)))
@@ -176,7 +176,7 @@
            (def (calc-eval (format "inv([[%s, %s, 1], [%s, %s, 1], [%s, %s, 1]]) * [%s, %s ,%s]"
                                    (car p1) (cdr p1)
                                    (car p2) (cdr p2)
-                                   (car p2) (cdr p3)
+                                   (car p3) (cdr p3)
                                    (cdr q1)
                                    (cdr q2)
                                    (cdr q3))))
@@ -193,7 +193,7 @@
                        ))))))
 
 (message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
-(aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
+;(aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
 
 
 ;;; puz_06.el ends here
