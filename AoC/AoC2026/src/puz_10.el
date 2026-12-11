@@ -89,18 +89,45 @@ Returns the vectorized grid."
 (message "Solution for part 1 is = %S" (puz-solve-part1  (puz-parse)))
 ;(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
 
+
+
+(defun puz-bfs-grid-vec (vgrid a b)
+  (let* ((fifo-front (list (list a 0)))
+         (fifo-end nil)
+         (visited (make-hash-table :test 'equal)))
+    (puthash a t visited)
+    ;(message "%s %s" a b)
+    (cl-loop while fifo-front
+             for (next steps) = (pop fifo-front)
+             if (equal next b)
+             return steps
+             do (cl-loop for n in puz-grid-offsets
+                         for nab = nil
+                         do (cl-loop for k downfrom (1- (length next)) to 0
+                                     if (= ?# (aref vgrid (+ n (nth k next))))
+                                     do (push (nth k next) nab)
+                                     else do (push  (+ (nth k next) n) nab))
+                         unless (gethash nab visited)
+                         do (puthash nab t visited)
+                         and do (push (list nab (1+ steps)) fifo-end))
+             unless fifo-front  ;; elisp trick for a fifo buffer using native functions
+             do (setq fifo-front (reverse fifo-end))
+             and do (setq fifo-end nil))))
+
 (defun puz-solve-part2 (parsed)
-  "Solve Part 2 using PARSED."
-  (let (())
-    nil
-    ))
+  "Solve Part 2 using PARSED."  
+  (apply #'* (cl-loop for data in parsed
+                      for vgrid = (puz-grid-to-vec-init-from-list data ?# )
+                      for starts = (seq-positions vgrid ?@)
+                      for ends = (seq-positions vgrid ?S)
+                      do (puz-grid-offsets-4nab)
+                      collect (puz-bfs-grid-vec vgrid starts ends))))
 
 
 (defun puz-wrap2 ()
   (interactive)
   (puz-solve-part2  (puz-parse)))
 (keymap-set global-map "C-c p 2" #'puz-wrap2 )
-
 
 (message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
 ;; (aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
