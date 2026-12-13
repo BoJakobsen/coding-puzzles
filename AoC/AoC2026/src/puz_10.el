@@ -31,10 +31,8 @@
 (defun puz-parse ()
   "Parse `*puz-scratch*'."
   (with-current-buffer "*puz-scratch*"
-    (let ((puz-string (buffer-string))
-          )
-      (mapcar (lambda (l) (split-string l "\n" t)  )(string-split puz-string "\n\n" t   ))
-         )))
+    (let ((puz-string (buffer-string)))
+      (mapcar (lambda (l) (split-string l "\n" t)  )(string-split puz-string "\n\n" t   )))))
 
 ;(puz-parse)
 
@@ -51,8 +49,6 @@ Returns the vectorized grid."
          (padding (make-vector (length (seq-elt padded 0 )) pad-char)))
     ;(message "Grid size. n-cols: %d, n-rows: %d" puz-grid-n-cols puz-grid-n-rows)
     (apply #'vconcat (append (push padding padded) (list padding)))))
-
-;(puz-grid-to-vec-init-from-list (car (puz-parse)) ?# )
 
 (defun puz-bfs-grid (vgrid a b)
   (let* ((fifo-front (list (list a 0)))
@@ -82,14 +78,13 @@ Returns the vectorized grid."
                                        for b in ends
                                        sum (puz-bfs-grid vgrid a b)))))
 
-(defun puz-wrap1 ()
-  (interactive)
-  (puz-solve-part1  (puz-parse)))
-(keymap-set global-map "C-c p 2" #'puz-wrap2 )
+;; (defun puz-wrap1 ()
+;;   (interactive)
+;;   (puz-solve-part1  (puz-parse)))
+;; (keymap-set global-map "C-c p 2" #'puz-wrap2 )
 
 (message "Solution for part 1 is = %S" (puz-solve-part1  (puz-parse)))
 ;(aoc-submit-answer (puz-solve-part1 (puz-parse)) 1)
-
 
 
 (defun puz-bfs-grid-vec (vgrid a b)
@@ -130,7 +125,6 @@ Returns the vectorized grid."
     (puthash (seq-copy a) 0 visited)
     (cl-loop until (heap-empty queue)
              for (f steps  next) = (heap-delete-root queue)
-             ;do (message "%s %s %s" f steps next)
              if (equal next b)
              return steps
              do (cl-loop for n in puz-grid-offsets
@@ -166,5 +160,4 @@ Returns the vectorized grid."
 (message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
 ;; (aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
 
-(apply #'* (list 31 25 32 79 542))
 ;;; puz_10.el ends here
