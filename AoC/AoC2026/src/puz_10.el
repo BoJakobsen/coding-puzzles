@@ -101,10 +101,8 @@ Returns the vectorized grid."
          (visited (make-hash-table :test 'equal))
          (nab (make-vector (length a) 0)))
     (puthash (seq-copy a) t visited)
-    ;(message "%s %s %s" a b visited)
     (cl-loop while fifo-front
              for (next steps) = (pop fifo-front)
-             ;do (message "%s" next)
              if (equal next b)
              return steps
              do (cl-loop for n in puz-grid-offsets
@@ -127,7 +125,7 @@ Returns the vectorized grid."
          (nab (make-vector (length a) 0)) ; pre define vector for a nab
          (comp  (lambda (a b) (< (car a) (car b))))
          (queue (make-heap comp))
-         (heuristic (lambda (p) (seq-min (cl-mapcar (lambda (p1 b1) (puz-grid-vector-pos-difference p1 b1)) p b)))))
+         (heuristic (lambda (p) (seq-max (cl-mapcar (lambda (p1 b1) (puz-grid-vector-pos-difference p1 b1)) p b)))))
     (heap-add queue (list (funcall heuristic a) 0  (seq-copy a)))
     (puthash (seq-copy a) 0 visited)
     (cl-loop until (heap-empty queue)
@@ -150,31 +148,23 @@ Returns the vectorized grid."
 
 (defun puz-solve-part2 (parsed)
   "Solve Part 2 using PARSED."
-  (message "%s" (cl-loop for data in parsed
+  (apply #'* (cl-loop for data in parsed
                       for vgrid = (puz-grid-to-vec-init-from-list data ?# )
                       for starts = (seq-positions vgrid ?@)
                       for ends = (seq-positions vgrid ?S)
                       do (puz-grid-offsets-4nab)
                       collect (puz-astar-like-grid-vec vgrid starts ends) into res
                       do (message "%s" res)
-                      finally return res
-           )))
+                      finally return res)))
 
 
-;; test on first maze of test data
-(benchmark-call 'puz-wrap2 10 )
-;; base version  2.3
-;; optimize using vectors: 0.4
-;; just using a queue : 1.1  
-;; A* line  0.7
-
-(defun puz-wrap2 ()
-  (interactive)
-  (puz-solve-part2  (puz-parse)))
-(keymap-set global-map "C-c p 2" #'puz-wrap2 )
+;; (defun puz-wrap2 ()
+;;   (interactive)
+;;   (puz-solve-part2  (puz-parse)))
+;; (keymap-set global-map "C-c p 2" #'puz-wrap2 )
 
 (message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
 ;; (aoc-submit-answer (puz-solve-part2 (puz-parse)) 2)
 
-
+(apply #'* (list 31 25 32 79 542))
 ;;; puz_10.el ends here
