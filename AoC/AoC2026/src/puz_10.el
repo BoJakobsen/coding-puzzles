@@ -35,7 +35,7 @@
       (mapcar (lambda (l) (split-string l "\n" t)  )(string-split puz-string "\n\n" t   ))
          )))
 
-(puz-parse)
+;(puz-parse)
 
 
 (defun puz-grid-to-vec-init-from-list (data pad-char)
@@ -48,7 +48,7 @@ Returns the vectorized grid."
   (let* ((padded  (cl-loop for line in data
                            collect (vconcat (list pad-char)  line (list pad-char))))
          (padding (make-vector (length (seq-elt padded 0 )) pad-char)))
-    (message "Grid size. n-cols: %d, n-rows: %d" puz-grid-n-cols puz-grid-n-rows)
+    ;(message "Grid size. n-cols: %d, n-rows: %d" puz-grid-n-cols puz-grid-n-rows)
     (apply #'vconcat (append (push padding padded) (list padding)))))
 
 ;(puz-grid-to-vec-init-from-list (car (puz-parse)) ?# )
@@ -92,36 +92,45 @@ Returns the vectorized grid."
 
 
 (defun puz-bfs-grid-vec (vgrid a b)
-  (let* ((fifo-front (list (list a 0)))
+  (let* ((a (vconcat a))
+         (b (vconcat b))
+         (nrob (1- (length a)))
+         (fifo-front (list (list a 0)))
          (fifo-end nil)
-         (visited (make-hash-table :test 'equal)))
-    (puthash a t visited)
-    ;(message "%s %s" a b)
+         (visited (make-hash-table :test 'equal))
+         (nab (make-vector (length a) 0)))
+    (puthash (seq-copy a) t visited)
+    ;(message "%s %s %s" a b visited)
     (cl-loop while fifo-front
              for (next steps) = (pop fifo-front)
+             ;do (message "%s" next)
              if (equal next b)
              return steps
              do (cl-loop for n in puz-grid-offsets
-                         for nab = nil
-                         do (cl-loop for k downfrom (1- (length next)) to 0
-                                     if (= ?# (aref vgrid (+ n (nth k next))))
-                                     do (push (nth k next) nab)
-                                     else do (push  (+ (nth k next) n) nab))
+                         do (cl-loop for k from 0 to nrob
+                                     if (= ?# (aref vgrid (+ n (aref next k))))
+                                     do (aset nab k (aref next k))
+                                     else do (aset nab k (+ n (aref next k))))
                          unless (gethash nab visited)
-                         do (puthash nab t visited)
-                         and do (push (list nab (1+ steps)) fifo-end))
+                         do (puthash (seq-copy nab) t visited)
+                         and do (push (list (seq-copy nab) (1+ steps)) fifo-end))
              unless fifo-front  ;; elisp trick for a fifo buffer using native functions
-             do (setq fifo-front (reverse fifo-end))
+             do (setq fifo-front (seq-copy (reverse fifo-end)))
              and do (setq fifo-end nil))))
 
 (defun puz-solve-part2 (parsed)
   "Solve Part 2 using PARSED."  
-  (apply #'* (cl-loop for data in parsed
+  (message "%s" (cl-loop for data in (list (cadr parsed))
                       for vgrid = (puz-grid-to-vec-init-from-list data ?# )
                       for starts = (seq-positions vgrid ?@)
                       for ends = (seq-positions vgrid ?S)
                       do (puz-grid-offsets-4nab)
                       collect (puz-bfs-grid-vec vgrid starts ends))))
+
+
+;; test on first maze of test data
+(benchmark-call 'puz-wrap2 10 ) ; 2.3
+(benchmark-call 'puz-wrap2 10 ) ; optimize using vectors: 0.4
 
 
 (defun puz-wrap2 ()
