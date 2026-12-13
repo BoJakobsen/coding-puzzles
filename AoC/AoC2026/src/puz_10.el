@@ -17,6 +17,7 @@
 (require 'puz-helpers) ; REMEMBER this does not reload changes from the file
 
 (require 'cl-lib)
+(require 'heap)
 
 ;; (Macro) define (puz-load-data) (C-c p d) and
 ;;                (puz-load-testdata) (C-c p t)
@@ -118,20 +119,54 @@ Returns the vectorized grid."
              do (setq fifo-front (seq-copy (reverse fifo-end)))
              and do (setq fifo-end nil))))
 
+(defun puz-astar-like-grid-vec (vgrid a b)
+  (let* ((a (vconcat a))
+         (b (vconcat b))
+         (nrob (1- (length a))) ; precalculate number of robots - 1
+         (visited (make-hash-table :test 'equal))
+         (nab (make-vector (length a) 0)) ; pre define vector for a nab
+         (comp  (lambda (a b) (< (car a) (car b))))
+         (queue (make-heap comp))
+         (heuristic (lambda (p) (seq-min (cl-mapcar (lambda (p1 b1) (puz-grid-vector-pos-difference p1 b1)) p b)))))
+    (heap-add queue (list (funcall heuristic a) 0  (seq-copy a)))
+    (puthash (seq-copy a) 0 visited)
+    (cl-loop until (heap-empty queue)
+             for (f steps  next) = (heap-delete-root queue)
+             ;do (message "%s %s %s" f steps next)
+             if (equal next b)
+             return steps
+             do (cl-loop for n in puz-grid-offsets
+                         do (cl-loop for k from 0 to nrob
+                                     if (= ?# (aref vgrid (+ n (aref next k))))
+                                     do (aset nab k (aref next k))
+                                     else do (aset nab k (+ n (aref next k))))
+                         if  (or (not (gethash nab visited)) (< (+ 1 steps) (gethash nab visited)))
+                         do (puthash (seq-copy nab) (+ 1 steps)  visited)
+                         and do (heap-add queue
+                                          (list (+ 1 steps (funcall heuristic nab))
+                                                (+ 1 steps)
+                                                (seq-copy nab)))))))
+
+
 (defun puz-solve-part2 (parsed)
-  "Solve Part 2 using PARSED."  
-  (message "%s" (cl-loop for data in (list (cadr parsed))
+  "Solve Part 2 using PARSED."
+  (message "%s" (cl-loop for data in parsed
                       for vgrid = (puz-grid-to-vec-init-from-list data ?# )
                       for starts = (seq-positions vgrid ?@)
                       for ends = (seq-positions vgrid ?S)
                       do (puz-grid-offsets-4nab)
-                      collect (puz-bfs-grid-vec vgrid starts ends))))
+                      collect (puz-astar-like-grid-vec vgrid starts ends) into res
+                      do (message "%s" res)
+                      finally return res
+           )))
 
 
 ;; test on first maze of test data
-(benchmark-call 'puz-wrap2 10 ) ; 2.3
-(benchmark-call 'puz-wrap2 10 ) ; optimize using vectors: 0.4
-
+(benchmark-call 'puz-wrap2 10 )
+;; base version  2.3
+;; optimize using vectors: 0.4
+;; just using a queue : 1.1  
+;; A* line  0.7
 
 (defun puz-wrap2 ()
   (interactive)
