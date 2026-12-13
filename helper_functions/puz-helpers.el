@@ -128,6 +128,18 @@ return a (cons col row) where each is counted from 0,0 on the actual grid"
          (col (1- (mod pos (+ 2 puz-grid-n-cols)))))
   (cons col row)))
 
+
+(defun puz-grid-vector-pos-difference (posa posb)
+  "POSA and POSB are positions in vector rep of grid.
+A boundary padding of 1 char is assumed.
+Returns difference in Manhatten"
+  (let* ((rowa (1- (floor posa (+ 2 puz-grid-n-cols))))
+         (rowb (1- (floor posb (+ 2 puz-grid-n-cols))))
+         (cola (1- (mod posa (+ 2 puz-grid-n-cols))))
+         (colb (1- (mod posb (+ 2 puz-grid-n-cols)))))
+    (+ (abs (- rowa rowb)) (abs (- cola colb)))))
+
+
 (defun puz-grid-vector-find-nab (gridv pos &rest target)
   "Find TARGETs around POS in GRIDV vectorized grid
 Any number of targets can be searched for."
@@ -170,6 +182,33 @@ Any number of targets can be searched for."
 (defun puz-mapcar2 (fkt l)
   "Map FKT over list of lists L."
   (mapcar (lambda (ll) (mapcar fkt ll)) l))
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Z3 tools
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun puz-z3-solve (forms vars)
+  "Run FORMS through `z3 -in', then return VARS' values as an alist.
+`(check-sat)' and `(get-value VARS)' are appended to FORMS."
+  (with-current-buffer (get-buffer-create "*z3*")
+    (erase-buffer)
+    (lisp-data-mode)
+    (dolist (f (append forms `((check-sat) (get-value ,vars))))
+      (insert (prin1-to-string f) "\n"))
+    (insert ";; ---- z3 output ----\n")     ; an SMT-LIB comment, harmless to Z3
+    (let ((start (point)))
+      ;; DELETE nil: keep the program; BUFFER t: insert output at point.
+      (call-process-region (point-min) start "z3" nil t nil "-in")
+      (goto-char start)
+      (when (eq (read (current-buffer)) 'sat)
+        (mapcar (lambda (p)
+                  (cons (car p)
+                        (pcase (cadr p)        ; Z3 prints -2 as (- 2)
+                          (`(- ,n) (- n))
+                          (v v))))
+                (read (current-buffer)))))))
+
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Puzzle name space handeling
