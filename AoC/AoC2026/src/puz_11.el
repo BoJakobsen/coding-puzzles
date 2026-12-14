@@ -64,41 +64,53 @@
 
 (defun puz-solve-part2 (parsed)
   "Solve Part 2 using PARSED."
-  (let ((ACC 2026))
-    (cl-loop for line in parsed
+  (let ((ACCs  (list 2026)))
+    (cl-loop for line in (reverse parsed)
+             for n from 0
+             do (message "%s %s" n (length ACCs) )
              do (pcase line
                   ((rx bol "acc = acc + " (let a (0+ (any "-" "+"))(+ digit)) " if acc " (let g (any "<" ">")) " " (let b (0+ (any "-" "+"))(+ digit))  eol)
-                   (message "1: %s %s %s %s" ACC a b g  )
-                   (when (funcall (intern-soft g) ACC (string-to-number b))
-                         (setq ACC (+ ACC (string-to-number a))))
-                   (message "%s" ACC)
+                   ;(message "1: %s : %s" ACCs  line  )
+                   (setq ACCs (cl-loop for ACC in ACCs
+                                       if (not (funcall (intern-soft g) ACC (string-to-number b)))
+                                       collect ACC into res
+                                       if (funcall (intern-soft g) (- ACC (string-to-number a)) (string-to-number b))
+                                       collect (- ACC (string-to-number a)) into res
+                                       finally return res
+                                       ))
+                   ;(message "%s" ACCs)
                    )
                   ((rx bol "acc = acc + " (let a (0+ (any "-" "+"))(+ digit)) eol)
-                   (message "2: %s %s" ACC a  )
-                   (setq ACC (+ ACC (string-to-number a)))   
-                   (message "%s" ACC)
+                   ;(message "2: %s : %s" ACCs line  )
+                   (setq ACCs (mapcar (lambda (ACC) (- ACC (string-to-number a))) ACCs))   
+                   ;(message "%s" ACCs)
                    )
                   ((rx bol "acc = " (let a (0+ (any "-" "+"))(+ digit)) " - acc" " if acc " (let g (any "<" ">")) " " (let b (0+ (any "-" "+"))(+ digit))  eol)
-                   (message "3: %s %s %s %s" ACC a b g  )
-                   (when (funcall (intern-soft g) ACC (string-to-number b))
-                         (setq ACC (- (string-to-number a) ACC )))
-                   (message "%s" ACC)
+                   ;(message "3: %s : %s " ACCs line  )
+                   (setq ACCs (cl-loop for ACC in ACCs
+                                       if (not (funcall (intern-soft g) ACC (string-to-number b)))
+                                       collect ACC into res
+                                       if (funcall (intern-soft g) (- (string-to-number a) ACC) (string-to-number b))
+                                       collect (- (string-to-number a) ACC) into res
+                                       finally return res
+                                       ))
+                   ;(message "%s" ACCs)
                    )
                   ((rx bol "acc = " (let a (0+ (any "-" "+"))(+ digit)) " - acc"  eol)
-                   (message "4: %s %s" ACC a  )
-                   (setq ACC (- (string-to-number a) ACC ))   
-                   (message "%s" ACC)
+                   ;(message "4: %s : %s" ACCs line  )
+                   (setq ACCs (mapcar (lambda (ACC) (- (string-to-number a) ACC )) ACCs))   
+                   ;(message "%s" ACCs)
                    )
                   (_ (error "unknow %s" line ))
                   ))
-    (message "%s" ACC)   
+    (length ACCs)   
     ))
 
 
 (defun puz-wrap2 ()
     (interactive)
     (puz-solve-part2  (puz-parse)))
-(keymap-set global-map "C-c p 1" #'puz-wrap1 )
+(keymap-set global-map "C-c p 2" #'puz-wrap2 )
 
 
 (message "Solution for part 2 is = %S" (puz-solve-part2 (puz-parse)))
